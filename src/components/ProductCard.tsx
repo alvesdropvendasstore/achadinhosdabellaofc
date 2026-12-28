@@ -4,11 +4,11 @@ import { useFavorites } from "@/lib/favorites";
 import { formatBRL, discountPct, trackAffiliateClick, type Product } from "@/lib/db";
 
 const storeColors: Record<string, string> = {
-  "mercado-livre": "bg-amber-100 text-amber-900",
-  amazon: "bg-orange-100 text-orange-900",
-  shopee: "bg-rose-100 text-rose-900",
-  "magazine-luiza": "bg-blue-100 text-blue-900",
-  aliexpress: "bg-red-100 text-red-900",
+  "mercado-livre": "bg-secondary text-secondary-foreground",
+  amazon: "bg-accent/30 text-accent-foreground",
+  shopee: "bg-primary/10 text-primary",
+  "magazine-luiza": "bg-secondary text-secondary-foreground",
+  aliexpress: "bg-primary/10 text-primary",
 };
 
 export function ProductCard({ product }: { product: Product }) {
