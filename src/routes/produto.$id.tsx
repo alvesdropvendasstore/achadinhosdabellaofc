@@ -71,7 +71,7 @@ function ProductPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-3">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-card">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-card shadow-sm">
             <img src={product.image_url} alt={product.name} className="aspect-square w-full object-cover" />
             {pct > 0 && (
               <span className="absolute left-4 top-4 rounded-full bg-primary px-3 py-1.5 text-sm font-black text-primary-foreground shadow-glow">
@@ -103,7 +103,7 @@ function ProductPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-5">
+          <div className="rounded-2xl border border-primary/15 bg-card p-5 shadow-sm">
             {product.old_price > product.price && (
               <div className="text-sm text-muted-foreground line-through">{formatBRL(product.old_price)}</div>
             )}
@@ -133,7 +133,7 @@ function ProductPage() {
               target="_blank"
               rel="noopener noreferrer sponsored"
               onClick={() => trackAffiliateClick(product.id, product.store_id)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-success px-6 py-4 text-base font-black text-success-foreground shadow-glow transition hover:brightness-110"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 text-base font-black text-primary-foreground shadow-glow transition hover:-translate-y-0.5 hover:brightness-110"
             >
               {product.button_text} na {product.store_name} <ExternalLink className="h-5 w-5" />
             </a>

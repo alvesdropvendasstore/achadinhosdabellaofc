@@ -4,11 +4,11 @@ import { useFavorites } from "@/lib/favorites";
 import { formatBRL, discountPct, trackAffiliateClick, type Product } from "@/lib/db";
 
 const storeColors: Record<string, string> = {
-  "mercado-livre": "bg-yellow-400/90 text-black",
-  amazon: "bg-orange-500 text-white",
-  shopee: "bg-orange-600 text-white",
-  "magazine-luiza": "bg-blue-600 text-white",
-  aliexpress: "bg-red-600 text-white",
+  "mercado-livre": "bg-amber-100 text-amber-900",
+  amazon: "bg-orange-100 text-orange-900",
+  shopee: "bg-rose-100 text-rose-900",
+  "magazine-luiza": "bg-blue-100 text-blue-900",
+  aliexpress: "bg-red-100 text-red-900",
 };
 
 export function ProductCard({ product }: { product: Product }) {
@@ -38,9 +38,9 @@ export function ProductCard({ product }: { product: Product }) {
     <Link
       to="/produto/$id"
       params={{ id: product.slug }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-glow"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-card transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-glow"
     >
-      <div className="relative aspect-square overflow-hidden bg-muted">
+      <div className="relative aspect-square overflow-hidden bg-secondary/40">
         <img
           src={product.image_url}
           alt={product.name}
@@ -107,7 +107,7 @@ export function ProductCard({ product }: { product: Product }) {
           target="_blank"
           rel="noopener noreferrer sponsored"
           onClick={handleAffiliate}
-          className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-success px-4 py-2.5 text-sm font-bold text-success-foreground transition hover:brightness-110"
+          className="mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110"
         >
           {product.button_text} <ExternalLink className="h-4 w-4" />
         </a>

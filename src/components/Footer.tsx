@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
-  Flame, Instagram, Youtube, Send, Facebook, Twitter, Linkedin, Music2, AtSign, Mail, Phone,
+  ShoppingBag, Instagram, Youtube, Send, Facebook, Twitter, Linkedin, Music2, AtSign, Mail, Phone,
 } from "lucide-react";
 import { useSiteSettings } from "@/lib/settings";
 import { useContent } from "@/lib/content";
@@ -45,14 +45,14 @@ export function Footer() {
   const { data: social } = useContent("sociais");
   const { data: newsletter } = useContent("newsletter");
 
-  const brandName = site?.name ?? general?.site_name ?? "Clube dos Achados";
+  const brandName = site?.name ?? general?.site_name ?? "ISABELLA STORE";
   const description = general?.footer_description ?? "";
   const copyright = (general?.copyright ?? "© {year} Clube dos Achados.").replace("{year}", String(new Date().getFullYear()));
   const activePartners = (partners ?? []).filter((p) => p.enabled).sort((a, b) => a.order - b.order);
   const socialKeys = social ? (Object.keys(social) as (keyof SocialLinks)[]).filter((k) => social[k].enabled && social[k].url) : [];
 
   return (
-    <footer className="mt-20 border-t border-border/60 bg-card/40">
+    <footer className="mt-20 border-t border-primary/15 bg-secondary/30">
       <div className="container-page grid gap-10 py-14 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
@@ -61,10 +61,10 @@ export function Footer() {
             ) : (
               <>
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground">
-                  <Flame className="h-5 w-5" strokeWidth={2.5} />
+                  <ShoppingBag className="h-5 w-5" strokeWidth={2} />
                 </span>
                 <div className="flex flex-col leading-tight">
-                  <span className="text-sm font-black uppercase">{brandName}</span>
+                  <span className="text-sm font-black uppercase tracking-[0.16em] text-primary">{brandName}</span>
                 </div>
               </>
             )}

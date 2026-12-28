@@ -155,7 +155,7 @@ function NewsletterSection({ newsletter, bgUrl }: { newsletter: NewsletterConten
   return (
     <section className="container-page mt-20">
       <div
-        className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/20 via-card to-card bg-cover bg-center p-8 sm:p-12"
+        className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-secondary via-card to-card bg-cover bg-center p-8 shadow-sm sm:p-12"
         style={bgUrl ? { backgroundImage: `linear-gradient(to bottom right, rgba(0,0,0,0.55), rgba(0,0,0,0.75)), url("${bgUrl}")` } : undefined}
       >
         <div className="max-w-xl">
@@ -168,7 +168,7 @@ function NewsletterSection({ newsletter, bgUrl }: { newsletter: NewsletterConten
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={newsletter?.placeholder ?? "seu@email.com"}
-              className="min-w-0 flex-1 rounded-full border border-border bg-background px-5 py-3 text-sm outline-none focus:border-primary"
+              className="min-w-0 flex-1 rounded-full border border-primary/20 bg-card px-5 py-3 text-sm outline-none focus:border-primary"
             />
             <button
               type="submit"

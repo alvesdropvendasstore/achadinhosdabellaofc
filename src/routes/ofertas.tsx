@@ -102,7 +102,7 @@ function OffersPage() {
                 <button
                   key={st.slug}
                   onClick={() => setSearch({ store: s.store === st.slug ? undefined : st.slug })}
-                  className={`rounded-lg px-3 py-2 text-left text-sm transition ${s.store === st.slug ? "bg-primary text-primary-foreground font-bold" : "hover:bg-muted"}`}
+                  className={`rounded-lg px-3 py-2 text-left text-sm transition ${s.store === st.slug ? "bg-primary text-primary-foreground font-bold" : "hover:bg-secondary"}`}
                 >
                   {st.name}
                 </button>
@@ -149,7 +149,7 @@ function OffersPage() {
 
 function FilterBlock({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <div className="rounded-2xl border border-primary/15 bg-card p-4 shadow-sm">
       <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">{title}</h4>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
@@ -158,7 +158,7 @@ function FilterBlock({ title, children }: { title: string; children: React.React
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} className={`rounded-full border px-3 py-1 text-xs font-medium transition ${active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary/60 hover:text-primary"}`}>
+    <button onClick={onClick} className={`rounded-full border px-3 py-1 text-xs font-medium transition ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary/30 hover:border-primary/60 hover:text-primary"}`}>
       {children}
     </button>
   );

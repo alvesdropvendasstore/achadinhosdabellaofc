@@ -27,7 +27,7 @@ export function VipFloatingButton() {
     <Link
       to="/vip" search={{ preview: undefined }}
       aria-label="Entrar no Grupo VIP"
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-black text-primary-foreground transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-black text-primary-foreground shadow-glow transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <WhatsAppOutlineIcon className="h-5 w-5 shrink-0" aria-hidden />
       Grupo VIP

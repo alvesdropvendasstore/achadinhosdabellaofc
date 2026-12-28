@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useContent } from "@/lib/content";
 import { useSiteSettings } from "@/lib/settings";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, Flame } from "lucide-react";
+import { Mail, Lock, Loader2, ShoppingBag } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -65,22 +65,22 @@ function AuthPage() {
   };
 
   const logo = auth?.logo_url ?? site?.logo_url ?? null;
-  const brand = auth?.brand_name || site?.name || "Clube dos Achados";
+  const brand = auth?.brand_name || site?.name || "ISABELLA STORE";
   const title = mode === "in" ? auth?.signin_title ?? "Entrar" : auth?.signup_title ?? "Criar conta";
   const subtitle = mode === "in" ? auth?.signin_subtitle ?? "" : auth?.signup_subtitle ?? "";
 
   return (
     <div className="container-page flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-8 sm:py-12">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-card sm:rounded-3xl sm:p-8">
+      <div className="w-full max-w-md rounded-2xl border border-primary/15 bg-card p-6 shadow-card sm:rounded-3xl sm:p-8">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2.5">
           {logo ? (
             <img src={logo} alt={brand} className="h-10 w-auto max-w-[160px] object-contain" />
           ) : (
             <>
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-glow">
-                <Flame className="h-5 w-5" />
+                <ShoppingBag className="h-5 w-5" />
               </span>
-              <span className="text-lg font-black">{brand}</span>
+              <span className="text-lg font-black tracking-[0.12em] text-primary">{brand}</span>
             </>
           )}
         </Link>

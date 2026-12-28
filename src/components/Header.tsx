@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Search, Menu, X, Heart, Flame, User, LayoutDashboard, LogIn, UserPlus, LogOut, UserCircle } from "lucide-react";
+import { Search, Menu, X, Heart, ShoppingBag, User, LayoutDashboard, LogIn, UserPlus, LogOut, UserCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth, signOut } from "@/lib/auth";
 import { useSiteSettings } from "@/lib/settings";
@@ -40,7 +40,7 @@ export function Header() {
   const { user, isStaff, isAdmin } = useAuth();
   const { data: site } = useSiteSettings();
   const logo = site?.logo_url ?? null;
-  const brandName = site?.name ?? "Clube dos Achados";
+  const brandName = site?.name ?? "ISABELLA STORE";
   const avatarUrl = useAvatarUrl(user?.id);
 
   const submitSearch = (e: React.FormEvent) => {
@@ -76,11 +76,11 @@ export function Header() {
           ) : (
             <>
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-glow">
-                <Flame className="h-5 w-5" strokeWidth={2.5} />
+                <ShoppingBag className="h-5 w-5" strokeWidth={2} />
               </span>
               <div className="hidden flex-col leading-tight sm:flex">
-                <span className="text-sm font-black uppercase tracking-tight">Clube dos</span>
-                <span className="-mt-1 text-lg font-black leading-none text-primary">Achados</span>
+                <span className="text-sm font-black uppercase tracking-[0.18em] text-foreground">ISABELLA</span>
+                <span className="-mt-1 text-lg font-black leading-none text-primary">STORE</span>
               </div>
             </>
           )}
@@ -88,7 +88,7 @@ export function Header() {
 
         <form
           onSubmit={submitSearch}
-          className="ml-auto flex min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 sm:ml-6 sm:max-w-xl sm:px-4 sm:py-2"
+          className="ml-auto flex min-w-0 flex-1 items-center gap-2 rounded-full border border-primary/20 bg-secondary/50 px-3 py-1.5 shadow-sm sm:ml-6 sm:max-w-xl sm:px-4 sm:py-2"
         >
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
@@ -146,7 +146,7 @@ export function Header() {
               key={i}
               to={n.to}
               search={n.params as never}
-              className="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground [&.active]:text-primary"
+              className="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium text-foreground/70 transition hover:bg-secondary hover:text-primary [&.active]:bg-secondary [&.active]:text-primary"
               activeOptions={{ exact: n.to === "/" }}
             >
               {n.label}
