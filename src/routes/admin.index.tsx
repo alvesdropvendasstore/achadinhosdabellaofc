@@ -52,7 +52,7 @@ function Dashboard() {
       <div className="mt-8 rounded-2xl border border-border bg-card p-6">
         <h2 className="text-lg font-black">Ações rápidas</h2>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link to="/admin/produtos" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">+ Novo Produto</Link>
+          <Link to="/admin/produtos" search={{ q: "", status: "all", sort: "recent", page: 1 }} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">+ Novo Produto</Link>
           <Link to="/admin/categorias" className="rounded-full border border-border px-4 py-2 text-sm font-bold hover:border-primary">+ Categoria</Link>
           <Link to="/admin/cupons" className="rounded-full border border-border px-4 py-2 text-sm font-bold hover:border-primary">+ Cupom</Link>
           <Link to="/admin/banners" className="rounded-full border border-border px-4 py-2 text-sm font-bold hover:border-primary">+ Banner</Link>

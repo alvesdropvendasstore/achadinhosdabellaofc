@@ -132,7 +132,7 @@ export function AdminProductToolbar({ product }: { product: Product }) {
   const backToProducts = () => {
     const saved = typeof window !== "undefined" ? sessionStorage.getItem(ADMIN_PRODUCTS_RETURN_KEY) : null;
     if (saved) window.location.href = saved;
-    else navigate({ to: "/admin/produtos" });
+    else navigate({ to: "/admin/produtos", search: { q: "", status: "all", sort: "recent", page: 1 } });
   };
 
   return (

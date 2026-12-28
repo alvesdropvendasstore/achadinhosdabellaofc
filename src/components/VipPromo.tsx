@@ -41,7 +41,7 @@ export function VipPromoSection() {
         </p>
 
         <Link
-          to="/vip"
+          to="/vip" search={{ preview: undefined }}
           className="relative mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-8 text-sm font-black text-primary-foreground shadow-glow transition hover:-translate-y-0.5 hover:brightness-110 sm:text-base"
         >
           <MessageCircle className="h-5 w-5" aria-hidden />
@@ -67,7 +67,7 @@ export function VipPromoCard() {
           </div>
         </div>
         <Link
-          to="/vip"
+          to="/vip" search={{ preview: undefined }}
           className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-6 text-sm font-black text-primary-foreground transition hover:brightness-110 sm:w-auto"
         >
           Entrar Agora

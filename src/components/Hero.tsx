@@ -95,7 +95,7 @@ export function Hero() {
                         {s.button_text}
                       </Link>
                     )}
-                    <Link to="/vip" className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-background/70 px-4 py-2 text-xs font-bold text-primary backdrop-blur transition hover:bg-primary hover:text-primary-foreground sm:px-6 sm:py-3 sm:text-sm">
+                    <Link to="/vip" search={{ preview: undefined }} className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-background/70 px-4 py-2 text-xs font-bold text-primary backdrop-blur transition hover:bg-primary hover:text-primary-foreground sm:px-6 sm:py-3 sm:text-sm">
                       <WhatsAppOutlineIcon className="h-4 w-4 shrink-0" />
                       Entrar no Grupo VIP
                     </Link>
