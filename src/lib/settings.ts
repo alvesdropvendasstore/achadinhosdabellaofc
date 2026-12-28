@@ -13,7 +13,7 @@ export type SiteSettings = {
 };
 
 export const defaultSite: SiteSettings = {
-  name: "Clube dos Achados",
+  name: "[NOME DA MARCA]",
   slogan: "",
   logo_url: null,
   favicon_url: null,

@@ -45,9 +45,9 @@ export function Footer() {
   const { data: social } = useContent("sociais");
   const { data: newsletter } = useContent("newsletter");
 
-  const brandName = site?.name ?? general?.site_name ?? "ISABELLA STORE";
+  const brandName = site?.name ?? general?.site_name ?? "[NOME DA MARCA]";
   const description = general?.footer_description ?? "";
-  const copyright = (general?.copyright ?? "© {year} Isabella Store.").replace("{year}", String(new Date().getFullYear()));
+  const copyright = (general?.copyright ?? "© {year} [NOME DA MARCA].").replace("{year}", String(new Date().getFullYear()));
   const activePartners = (partners ?? []).filter((p) => p.enabled).sort((a, b) => a.order - b.order);
   const socialKeys = social ? (Object.keys(social) as (keyof SocialLinks)[]).filter((k) => social[k].enabled && social[k].url) : [];
 

@@ -40,7 +40,7 @@ export function Header() {
   const { user, isStaff, isAdmin } = useAuth();
   const { data: site } = useSiteSettings();
   const logo = site?.logo_url ?? null;
-  const brandName = site?.name ?? "ISABELLA STORE";
+  const brandName = site?.name ?? "[NOME DA MARCA]";
   const avatarUrl = useAvatarUrl(user?.id);
 
   const submitSearch = (e: React.FormEvent) => {
@@ -79,8 +79,8 @@ export function Header() {
                 <ShoppingBag className="h-5 w-5" strokeWidth={2} />
               </span>
               <div className="hidden flex-col leading-tight sm:flex">
-                <span className="text-sm font-black uppercase tracking-[0.18em] text-foreground">ISABELLA</span>
-                <span className="-mt-1 text-lg font-black leading-none text-primary">STORE</span>
+                <span className="text-sm font-black uppercase tracking-[0.18em] text-foreground">[NOME DA</span>
+                <span className="-mt-1 text-lg font-black leading-none text-primary">MARCA]</span>
               </div>
             </>
           )}

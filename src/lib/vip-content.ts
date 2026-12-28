@@ -362,7 +362,7 @@ export const defaultVipContent: VipPageContent = {
     {
       id: "ultimos",
       title: "Achados compartilhados recentemente no grupo",
-      subtitle: "As ofertas mais recentes do Clube.",
+      subtitle: "As ofertas mais recentes da [NOME DA MARCA].",
       icon: "clock",
       source: "latest",
       product_ids: [],
@@ -398,7 +398,7 @@ export const defaultVipContent: VipPageContent = {
     {
       id: "destaques",
       title: "Ofertas favoritas da comunidade",
-      subtitle: "Seleção especial da equipe do Clube.",
+      subtitle: "Seleção especial da equipe da [NOME DA MARCA].",
       icon: "star",
       source: "featured",
       product_ids: [],
@@ -494,9 +494,9 @@ export const defaultVipContent: VipPageContent = {
     show_back_to_top: true,
   },
   seo: {
-    meta_title: "Grupo VIP no WhatsApp | Clube dos Achados",
+    meta_title: "Grupo VIP no WhatsApp | [NOME DA MARCA]",
     meta_description:
-      "Entre no Grupo VIP do Clube dos Achados no WhatsApp e receba todos os dias ofertas selecionadas dos maiores marketplaces do Brasil. Grátis e sem spam.",
+      "Entre no Grupo VIP da [NOME DA MARCA] no WhatsApp e receba todos os dias ofertas selecionadas dos maiores marketplaces do Brasil. Grátis e sem spam.",
     keywords: "grupo vip, ofertas whatsapp, promoções, cupons, achados",
     og_image: null,
     canonical_url: `${SITE_URL}/vip`,

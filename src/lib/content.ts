@@ -138,14 +138,14 @@ export type TypographyContent = { desktop: TypographyViewport; mobile: Typograph
 /* ---------------- Defaults ---------------- */
 
 export const defaultGeneral: GeneralContent = {
-  site_name: "Clube dos Achados",
+  site_name: "[NOME DA MARCA]",
   site_slogan: "Os melhores achados da internet",
   home_title: "Até 70% OFF nos maiores achados",
   home_subtitle: "Descontos reais, garimpados a cada hora nas melhores lojas do Brasil.",
   footer_description:
     "As melhores ofertas da internet, garimpadas todo dia para você economizar de verdade.",
   copyright:
-    "© {year} Clube dos Achados. Alguns links são de afiliados — ao comprar, você apoia o projeto sem pagar nada a mais.",
+    "© {year} [NOME DA MARCA]. Alguns links são de afiliados — ao comprar, você apoia o projeto sem pagar nada a mais.",
   contact_email: "",
   contact_phone: "",
   whatsapp: "",
@@ -204,17 +204,17 @@ export const defaultSocial: SocialLinks = {
 };
 
 export const defaultSeo: SeoContent = {
-  meta_title: "Clube dos Achados | Ofertas, Cupons e Descontos no Brasil",
+  meta_title: "[NOME DA MARCA] | Ofertas, Cupons e Descontos no Brasil",
   meta_description:
     "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil. Economize em eletrônicos, casa, moda, beleza, games e muito mais",
   keywords: "ofertas, cupons, descontos, achados, promoções",
   author: "Clube dos Achados",
   canonical_url: "",
   robots: "index,follow",
-  og_title: "Clube dos Achados | Ofertas, Cupons e Descontos no Brasil",
+  og_title: "[NOME DA MARCA] | Ofertas, Cupons e Descontos no Brasil",
   og_description:
     "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil.",
-  twitter_title: "Clube dos Achados",
+  twitter_title: "[NOME DA MARCA]",
   twitter_description:
     "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil.",
 };
@@ -316,7 +316,7 @@ export type AuthContent = {
 
 export const defaultAuth: AuthContent = {
   logo_url: null,
-  brand_name: "Clube dos Achados",
+  brand_name: "[NOME DA MARCA]",
   signin_title: "Entrar",
   signin_subtitle: "Acesse sua conta para salvar favoritos e receber ofertas.",
   signup_title: "Criar conta",

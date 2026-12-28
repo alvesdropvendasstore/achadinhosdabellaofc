@@ -65,7 +65,7 @@ function AuthPage() {
   };
 
   const logo = auth?.logo_url ?? site?.logo_url ?? null;
-  const brand = auth?.brand_name || site?.name || "ISABELLA STORE";
+  const brand = auth?.brand_name || site?.name || "[NOME DA MARCA]";
   const title = mode === "in" ? auth?.signin_title ?? "Entrar" : auth?.signup_title ?? "Criar conta";
   const subtitle = mode === "in" ? auth?.signin_subtitle ?? "" : auth?.signup_subtitle ?? "";
 
