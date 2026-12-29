@@ -60,6 +60,10 @@ function AuthPage() {
         redirect_uri: window.location.origin + "/auth",
       });
       if (result.error) throw new Error(String((result.error as Error).message ?? result.error));
+      // Lovable OAuth can complete without a full-page redirect (tokens are
+      // applied by the Lovable adapter). In that case, release the button
+      // instead of leaving the user stuck in an infinite loading state.
+      if (!result.redirected) setLoading(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro Google");
       setLoading(false);
