@@ -180,7 +180,20 @@ export function ProductEditor({ initial, categories, stores, focus, onClose, onS
               />
             </div>
           </Field>
-          <Field label="Galeria (uma URL por linha)" full><textarea rows={3} value={form.gallery} onChange={(e) => set("gallery", e.target.value)} className="input" /></Field>
+          <Field label={`Fotos adicionais (${form.gallery.split("\n").filter(Boolean).length})`} full>
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-2">
+                {form.gallery.split("\n").map((url) => url.trim()).filter(Boolean).map((url, i) => (
+                  <div key={url + i} className="relative">
+                    <img src={url} alt={`Foto ${i + 1}`} className="h-20 w-20 rounded-lg border border-border object-cover" />
+                    <button type="button" onClick={() => set("gallery", form.gallery.split("\n").filter((_, k) => k !== i).join("\n"))} className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-destructive text-destructive-foreground"><X className="h-3 w-3" /></button>
+                  </div>
+                ))}
+              </div>
+              <ImageUploader value={null} onChange={(url) => { if (url) set("gallery", [...form.gallery.split("\n").filter(Boolean), url].join("\n")); }} bucket="products" aspect="square" compressToMB={0.8} helperText="Adicione fotos extras enviando, colando ou usando um link." deleteOnRemove={false} />
+              <details className="text-xs text-muted-foreground"><summary className="cursor-pointer font-semibold">Editar URLs manualmente</summary><textarea rows={3} value={form.gallery} onChange={(e) => set("gallery", e.target.value)} className="input mt-2" /></details>
+            </div>
+          </Field>
           <Field label="Descrição curta" full><input value={form.short_description} onChange={(e) => set("short_description", e.target.value)} className="input" /></Field>
           <Field label="Descrição completa" full><textarea value={form.description} onChange={(e) => set("description", e.target.value)} rows={4} className="input" /></Field>
           <Field label="Preço (R$)*"><input id="pe-price" type="number" step="0.01" value={form.price} onChange={(e) => set("price", Number(e.target.value))} className="input" /></Field>

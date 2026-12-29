@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchProductBySlug, fetchProducts, formatBRL, discountPct, trackAffiliateClick } from "@/lib/db";
 import { ProductGrid } from "@/components/ProductGrid";
 import { useFavorites } from "@/lib/favorites";
 import { AdminProductToolbar } from "@/components/admin/AdminProductToolbar";
-import { Heart, Share2, Star, ExternalLink, Check, X as XIcon, ChevronRight, Tag, Copy } from "lucide-react";
+import { Heart, Share2, Star, ExternalLink, Check, X as XIcon, ChevronRight, ChevronLeft, Tag, Copy } from "lucide-react";
 
 export const Route = createFileRoute("/produto/$id")({
   component: ProductPage,
@@ -20,6 +20,9 @@ function ProductPage() {
   const { data: allProducts = [] } = useQuery({ queryKey: ["products"], queryFn: fetchProducts });
   const { has, toggle, hydrated } = useFavorites();
   const [copied, setCopied] = useState(false);
+  const [activeImage, setActiveImage] = useState(0);
+
+  useEffect(() => setActiveImage(0), [product?.id]);
 
   if (isLoading) {
     return <div className="container-page py-20 text-center text-muted-foreground">Carregando...</div>;
@@ -33,6 +36,8 @@ function ProductPage() {
     );
   }
 
+  const images = [product.image_url, ...product.gallery].filter((url, i, all): url is string => Boolean(url) && all.indexOf(url) === i);
+  const currentImage = images[Math.min(activeImage, Math.max(0, images.length - 1))] || product.image_url;
   const fav = hydrated && has(product.id);
   const pct = discountPct(product.price, product.old_price);
   const related = allProducts.filter((p) => p.category_slug === product.category_slug && p.id !== product.id).slice(0, 4);
@@ -72,19 +77,26 @@ function ProductPage() {
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-3">
           <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-card shadow-sm">
-            <img src={product.image_url} alt={product.name} className="aspect-square w-full object-cover" />
+            <img src={currentImage} alt={product.name} className="aspect-square w-full object-contain bg-background" />
             {pct > 0 && (
               <span className="absolute left-4 top-4 rounded-full bg-primary px-3 py-1.5 text-sm font-black text-primary-foreground shadow-glow">
                 -{pct}% OFF
               </span>
             )}
+            {images.length > 1 && (
+              <>
+                <button type="button" onClick={() => setActiveImage((i) => (i - 1 + images.length) % images.length)} aria-label="Foto anterior" className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white shadow-lg transition hover:bg-black/80"><ChevronLeft className="h-6 w-6" /></button>
+                <button type="button" onClick={() => setActiveImage((i) => (i + 1) % images.length)} aria-label="Próxima foto" className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white shadow-lg transition hover:bg-black/80"><ChevronRight className="h-6 w-6" /></button>
+                <span className="absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-bold text-white">{activeImage + 1}/{images.length}</span>
+              </>
+            )}
           </div>
-          {product.gallery.length > 0 && (
-            <div className="grid grid-cols-4 gap-2">
-              {product.gallery.slice(0, 4).map((g, i) => (
-                <div key={i} className="aspect-square overflow-hidden rounded-xl border border-border bg-card">
-                  <img src={g} alt="" className="h-full w-full object-cover" />
-                </div>
+          {images.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {images.map((url, i) => (
+                <button type="button" key={url + i} onClick={() => setActiveImage(i)} aria-label={`Ver foto ${i + 1}`} className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-card transition ${activeImage === i ? "border-primary" : "border-border opacity-70 hover:opacity-100"}`}>
+                  <img src={url} alt="" className="h-full w-full object-cover" />
+                </button>
               ))}
             </div>
           )}

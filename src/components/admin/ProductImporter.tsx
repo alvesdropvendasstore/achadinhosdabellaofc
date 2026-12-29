@@ -383,21 +383,19 @@ function ReviewEditor({ job, position, total, onPrev, onNext, onDiscard, onSaved
           <F label="Imagem principal">
             <ImageUploader value={form.image_url || null} onChange={(url) => set("image_url", url ?? "")} bucket="products" aspect="square" compressToMB={0.8} />
           </F>
-          {form.gallery.length > 0 && (
-            <F label={`Galeria (${form.gallery.length})`}>
+          <F label={`Fotos adicionais (${form.gallery.length})`}>
+            <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
                 {form.gallery.map((g, i) => (
-                  <div key={g} className="relative">
-                    <img src={g} alt="" className="h-16 w-16 rounded-lg border border-border object-cover" />
-                    <button
-                      onClick={() => set("gallery", form.gallery.filter((_, k) => k !== i))}
-                      className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-destructive text-destructive-foreground"
-                    ><X className="h-3 w-3" /></button>
+                  <div key={g + i} className="relative">
+                    <img src={g} alt={`Foto ${i + 1}`} className="h-20 w-20 rounded-lg border border-border object-cover" />
+                    <button type="button" onClick={() => set("gallery", form.gallery.filter((_, k) => k !== i))} className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-destructive text-destructive-foreground"><X className="h-3 w-3" /></button>
                   </div>
                 ))}
               </div>
-            </F>
-          )}
+              <ImageUploader value={null} onChange={(url) => { if (url) set("gallery", [...form.gallery, url]); }} bucket="products" aspect="square" compressToMB={0.8} helperText="Adicione mais fotos: envie, cole uma imagem ou use um link." deleteOnRemove={false} />
+            </div>
+          </F>
           <F label="Título"><input value={form.name} onChange={(e) => set("name", e.target.value)} className="inp" /></F>
           <F label="Descrição curta"><input value={form.short_description} onChange={(e) => set("short_description", e.target.value)} className="inp" /></F>
           <F label="Descrição (gerada por IA)"><textarea rows={6} value={form.description} onChange={(e) => set("description", e.target.value)} className="inp" /></F>
