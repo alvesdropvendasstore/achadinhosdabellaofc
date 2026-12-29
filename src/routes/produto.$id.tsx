@@ -22,6 +22,8 @@ function ProductPage() {
   const [copied, setCopied] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
 
+  useEffect(() => setActiveImage(0), [product?.id]);
+
   if (isLoading) {
     return <div className="container-page py-20 text-center text-muted-foreground">Carregando...</div>;
   }
@@ -36,8 +38,6 @@ function ProductPage() {
 
   const images = [product.image_url, ...product.gallery].filter((url, i, all): url is string => Boolean(url) && all.indexOf(url) === i);
   const currentImage = images[Math.min(activeImage, Math.max(0, images.length - 1))] || product.image_url;
-  useEffect(() => setActiveImage(0), [product.id]);
-
   const fav = hydrated && has(product.id);
   const pct = discountPct(product.price, product.old_price);
   const related = allProducts.filter((p) => p.category_slug === product.category_slug && p.id !== product.id).slice(0, 4);
