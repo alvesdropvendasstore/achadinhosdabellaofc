@@ -226,13 +226,23 @@ export function ProductImporter({ onClose, onSaved, initialUrls = "" }: { onClos
             onDiscard={() => {
               setJobs((prev) => prev.filter((j) => j.url !== ready[index].url));
               setIndex((i) => Math.max(0, Math.min(i, ready.length - 2)));
-              if (ready.length <= 1) onClose();
+              if (ready.length <= 1) {
+                setPhase("input");
+                setRaw("");
+                try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+                onClose();
+              }
             }}
             onSaved={() => {
               onSaved();
               setJobs((prev) => prev.filter((j) => j.url !== ready[index].url));
               setIndex((i) => Math.max(0, Math.min(i, ready.length - 2)));
-              if (ready.length <= 1) onClose();
+              if (ready.length <= 1) {
+                setPhase("input");
+                setRaw("");
+                try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+                onClose();
+              }
             }}
           />
         )}
