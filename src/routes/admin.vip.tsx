@@ -365,7 +365,7 @@ function AdminVipPage() {
           </button>
         </div>
 
-        <div className="mt-3 -mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="mt-3 -mx-1 flex gap-1 overflow-x-auto overscroll-x-contain px-1 pb-3 [scrollbar-width:thin] [scrollbar-color: hsl(var(--muted-foreground) / 0.45) hsl(var(--muted))] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-muted [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/40">
           {TABS.map((t) => (
             <button
               key={t}
