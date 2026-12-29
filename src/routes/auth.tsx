@@ -23,8 +23,10 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && session) {
-      navigate({ to: isStaff ? "/admin" : "/", replace: true });
+    // Only redirect users who already have staff access. Regular signed-in
+    // customers must be able to stay on this page and switch to an admin account.
+    if (!authLoading && session && isStaff) {
+      navigate({ to: "/admin", replace: true });
     }
   }, [session, isStaff, authLoading, navigate]);
 
