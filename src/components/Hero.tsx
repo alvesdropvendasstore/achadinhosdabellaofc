@@ -51,7 +51,7 @@ export function Hero() {
   const img = (isMobile ? (s.mobile_image_url ?? s.image_url) : s.image_url) as string;
   const heightStyle = isMobile
     ? { aspectRatio: "1 / 1" as const }
-    : { aspectRatio: "1920 / 820" as const };
+    : { aspectRatio: "1920 / 720" as const };
 
   return (
     <section className="container-page mt-4 sm:mt-6">
