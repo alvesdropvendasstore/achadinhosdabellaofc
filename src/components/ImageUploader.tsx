@@ -104,7 +104,7 @@ export function ImageUploader({
 
   const applyImageUrl = () => {
     const url = imageUrl.trim();
-    if (!/^https?:\\/\\//i.test(url)) return toast.error("Cole um endereço de imagem válido (http/https).");
+    if (!/^https?:\/\//i.test(url)) return toast.error("Cole um endereço de imagem válido (http/https).");
     onChange(url);
     setImageUrl("");
     toast.success("Imagem adicionada pelo link");
