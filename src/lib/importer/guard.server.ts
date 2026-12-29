@@ -40,6 +40,7 @@ export function SavePayloadGuard(data: Record<string, unknown>): SavePayload {
   return {
     summary: [],
     name,
+    allow_duplicate: bool(data.allow_duplicate),
     slug: str(data.slug),
     short_description: str(data.short_description).slice(0, 300),
     description: str(data.description).slice(0, 4000),
