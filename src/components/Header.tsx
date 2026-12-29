@@ -59,7 +59,7 @@ export function Header() {
   const initial = (user?.email ?? "?").trim().charAt(0).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-lg">
+    <header className="sticky isabella-header top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-lg">
       <div className="container-page flex h-14 items-center gap-2 sm:h-20 sm:gap-3">
         <button
           className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-foreground hover:bg-muted sm:h-10 sm:w-10 lg:hidden"
