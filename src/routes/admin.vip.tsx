@@ -395,7 +395,7 @@ function AdminVipPage() {
         {tab === "WhatsApp" && <WhatsTab draft={draft} patch={patch} />}
         {tab === "SEO" && <SeoTab draft={draft} patch={patch} />}
         {tab === "Tema" && <ThemeTab draft={draft} patch={patch} />}
-        {tab === "Visibilidade" && <VisibilityTab draft={draft} patch={patch} />}
+        {tab === "Visibilidade" && <VisibilityTab draft={draft} patch={patch} onToggleEnabled={(enabled) => set("enabled", enabled)} />}
         {tab === "Preview" && <PreviewTab onSaveDraft={onSaveDraft} saving={saving} />}
         {tab === "Versões" && (
           <VersionsTab
@@ -972,9 +972,17 @@ function ThemeTab({ draft, patch }: { draft: VipPageContent; patch: PatchFn }) {
 
 /* ---------------- Tab: Visibility ---------------- */
 
-function VisibilityTab({ draft, patch }: { draft: VipPageContent; patch: PatchFn }) {
+function VisibilityTab({ draft, patch, onToggleEnabled }: { draft: VipPageContent; patch: PatchFn; onToggleEnabled: (enabled: boolean) => void }) {
   return (
-    <Card>
+    <div className="space-y-4">
+      <Card>
+        <SectionTitle>Ativação geral do Grupo VIP</SectionTitle>
+        <Toggle label="Grupo VIP ativo em todo o site" value={draft.enabled} onChange={onToggleEnabled} />
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          Ao desativar, a página /vip será bloqueada para visitantes e os links, banners e botões de divulgação do Grupo VIP serão ocultados. O conteúdo e as configurações ficam salvos e voltam a aparecer quando você ativar novamente.
+        </p>
+      </Card>
+      <Card>
       <SectionTitle>Visibilidade das seções</SectionTitle>
       <div className="grid gap-2 sm:grid-cols-2">
         <Toggle label="Hero" value={draft.hero.visible} onChange={(v) => patch("hero", { visible: v })} />
@@ -989,7 +997,8 @@ function VisibilityTab({ draft, patch }: { draft: VipPageContent; patch: PatchFn
       <p className="mt-4 text-xs text-muted-foreground">
         A visibilidade de cada carrossel é controlada na aba <strong>Carrosséis</strong>.
       </p>
-    </Card>
+      </Card>
+    </div>
   );
 }
 
