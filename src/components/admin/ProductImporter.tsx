@@ -328,7 +328,7 @@ function ReviewEditor({ job, position, total, onPrev, onNext, onDiscard, onSaved
   };
 
   const mutation = useMutation({
-    mutationFn: async (status: "published" | "draft") => save({ data: { ...form, status, allow_duplicate: dupChoice === "copy" } }),
+    mutationFn: async (status: "published" | "draft") => save({ data: { ...form, status, allow_duplicate: Boolean(job.duplicate && dupChoice === "copy") } }),
     onSuccess: (_d, status) => {
       try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
       toast.success(status === "published" ? "Produto publicado!" : "Rascunho salvo");
