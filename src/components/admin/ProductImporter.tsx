@@ -265,6 +265,7 @@ function ReviewEditor({ job, position, total, onPrev, onNext, onDiscard, onSaved
 
   const [form, setForm] = useState(() => {
     try {
+      if (typeof window === "undefined") throw new Error("Draft storage unavailable during server render");
       const saved = localStorage.getItem(draftKey);
       if (saved) return { ...p, ...JSON.parse(saved) };
     } catch { /* ignore invalid local draft */ }
