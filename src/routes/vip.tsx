@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Instagram } from "lucide-react";
 import { ParticlesBackground } from "@/components/vip/ParticlesBackground";
@@ -103,8 +103,18 @@ function useCmsHead(c: VipPageContent) {
 
 function VipLanding() {
   const { preview } = Route.useSearch();
+  const navigate = useNavigate();
   const { data: cms } = useVipContent(preview === "draft");
   const c = cms ?? defaultVipContent;
+
+  // Keep the draft preview available to administrators even while the public page is disabled.
+  useEffect(() => {
+    if (preview !== "draft" && cms && !cms.enabled) {
+      navigate({ to: "/", replace: true });
+    }
+  }, [cms, navigate, preview]);
+
+  if (preview !== "draft" && cms && !cms.enabled) return null;
 
   const { data: products = [], isLoading } = useVipProducts();
   const { data: stats } = useVipStats();

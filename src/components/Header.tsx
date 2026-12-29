@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth, signOut } from "@/lib/auth";
 import { useSiteSettings } from "@/lib/settings";
 import { supabase } from "@/integrations/supabase/client";
+import { useVipContent } from "@/lib/vip-content";
 
 const nav = [
   { to: "/", label: "Início" },
@@ -39,6 +40,8 @@ export function Header() {
   const navigate = useNavigate();
   const { user, isStaff, isAdmin } = useAuth();
   const { data: site } = useSiteSettings();
+  const { data: vipContent } = useVipContent();
+  const visibleNav = vipContent?.enabled === false ? nav.filter((item) => item.to !== "/vip") : nav;
   const logo = site?.logo_url ?? null;
   const brandName = site?.name ?? "[NOME DA MARCA]";
   const avatarUrl = useAvatarUrl(user?.id);
@@ -140,7 +143,7 @@ export function Header() {
 
       <nav className="hidden border-t border-border/60 lg:block">
         <div className="container-page flex h-12 items-center gap-1 overflow-x-auto">
-          {nav.map((n, i) => (
+          {visibleNav.map((n, i) => (
             <Link
               key={i}
               to={n.to}
@@ -224,7 +227,7 @@ export function Header() {
               )}
             </div>
 
-            {nav.map((n, i) => (
+            {visibleNav.map((n, i) => (
               <Link
                 key={i}
                 to={n.to}

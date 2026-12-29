@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Gem, MessageCircle, Sparkles } from "lucide-react";
+import { useVipContent } from "@/lib/vip-content";
 
 function WhatsAppOutlineIcon({ className = "h-6 w-6" }: { className?: string }) {
   return (
@@ -21,6 +22,9 @@ function WhatsAppOutlineIcon({ className = "h-6 w-6" }: { className?: string }) 
 
 /** Wide premium promo shown between the hero and the categories grid. */
 export function VipPromoSection() {
+  const { data: vipContent } = useVipContent();
+  if (vipContent?.enabled === false) return null;
+
   return (
     <section className="container-page mt-8 sm:mt-14" aria-labelledby="home-vip-promo">
       <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card p-6 text-center sm:p-12">
@@ -54,6 +58,9 @@ export function VipPromoSection() {
 
 /** Compact promo card shown after the featured products grid. */
 export function VipPromoCard() {
+  const { data: vipContent } = useVipContent();
+  if (vipContent?.enabled === false) return null;
+
   return (
     <section className="container-page mt-8 sm:mt-16">
       <div className="flex flex-col items-center gap-5 rounded-2xl border border-border bg-card p-6 text-center sm:flex-row sm:items-center sm:justify-between sm:p-8 sm:text-left">

@@ -129,6 +129,7 @@ export type VipPartner = {
 };
 
 export type VipPageContent = {
+  enabled: boolean;
   hero: {
     visible: boolean;
     logo_url: string | null;
@@ -245,6 +246,7 @@ export type VipPageContent = {
 const SITE_URL = "https://clubedosachadosvip.lovable.app";
 
 export const defaultVipContent: VipPageContent = {
+  enabled: true,
   hero: {
     visible: true,
     logo_url: null,

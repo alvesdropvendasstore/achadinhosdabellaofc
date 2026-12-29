@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useVipContent } from "@/lib/vip-content";
 
 function WhatsAppOutlineIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -21,7 +22,8 @@ function WhatsAppOutlineIcon({ className = "h-5 w-5" }: { className?: string }) 
 /** Site-wide floating shortcut to the VIP landing page. Hidden on /vip itself. */
 export function VipFloatingButton() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  if (pathname.startsWith("/vip") || pathname.startsWith("/admin")) return null;
+  const { data: vipContent } = useVipContent();
+  if (pathname.startsWith("/vip") || pathname.startsWith("/admin") || vipContent?.enabled === false) return null;
 
   return (
     <Link
