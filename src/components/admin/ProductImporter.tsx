@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -30,10 +30,19 @@ type Job = {
 };
 
 export function ProductImporter({ onClose, onSaved, initialUrls = "" }: { onClose: () => void; onSaved: () => void; initialUrls?: string }) {
-  const [phase, setPhase] = useState<"input" | "running" | "review">("input");
-  const [raw, setRaw] = useState(initialUrls);
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [index, setIndex] = useState(0);
+  const STORAGE_KEY = "achadinhos-bella-product-import-session-v1";
+  const [savedSession] = useState(() => {
+    if (typeof window === "undefined") return null;
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as { phase?: "input" | "running" | "review"; raw?: string; jobs?: Job[]; index?: number } | null; }
+    catch { return null; }
+  });
+  const [phase, setPhase] = useState<"input" | "running" | "review">(savedSession?.phase ?? "input");
+  const [raw, setRaw] = useState(savedSession?.raw ?? initialUrls);
+  const [jobs, setJobs] = useState<Job[]>(savedSession?.jobs ?? []);
+  const [index, setIndex] = useState(savedSession?.index ?? 0);
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase, raw, jobs, index })); } catch { /* storage may be unavailable */ }
+  }, [phase, raw, jobs, index]);
   const runImport = useServerFn(importProductFromUrl);
 
   const urls = useMemo(
@@ -251,9 +260,16 @@ function ReviewEditor({ job, position, total, onPrev, onNext, onDiscard, onSaved
   const save = useServerFn(saveImportedProduct);
   const { data: cats = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
   const { data: stores = [] } = useQuery({ queryKey: ["stores"], queryFn: fetchStores });
+  const draftKey = `achadinhos-bella-product-draft:${p.affiliate_url}`;
   const [dupChoice, setDupChoice] = useState<"pending" | "copy">(job.duplicate ? "pending" : "copy");
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => {
+    try {
+      if (typeof window === "undefined") throw new Error("Draft storage unavailable during server render");
+      const saved = localStorage.getItem(draftKey);
+      if (saved) return { ...p, ...JSON.parse(saved) };
+    } catch { /* ignore invalid local draft */ }
+    return {
     ...p,
     coupon: "",
     auto_sync: true,
@@ -263,7 +279,11 @@ function ReviewEditor({ job, position, total, onPrev, onNext, onDiscard, onSaved
     is_new: true,
     is_bestseller: p.badges.includes("Mais vendido"),
     is_trending: false,
+    };
   });
+  useEffect(() => {
+    try { localStorage.setItem(draftKey, JSON.stringify(form)); } catch { /* storage may be unavailable */ }
+  }, [draftKey, form]);
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const mk = MARKETPLACES[p.marketplace];
@@ -309,8 +329,9 @@ function ReviewEditor({ job, position, total, onPrev, onNext, onDiscard, onSaved
   };
 
   const mutation = useMutation({
-    mutationFn: async (status: "published" | "draft") => save({ data: { ...form, status } }),
+    mutationFn: async (status: "published" | "draft") => save({ data: { ...form, status, allow_duplicate: Boolean(job.duplicate && dupChoice === "copy") } }),
     onSuccess: (_d, status) => {
+      try { localStorage.removeItem(draftKey); } catch { /* ignore */ }
       toast.success(status === "published" ? "Produto publicado!" : "Rascunho salvo");
       qc.invalidateQueries({ queryKey: ["admin-products"] });
       qc.invalidateQueries({ queryKey: ["products"] });
@@ -525,7 +546,7 @@ function ReviewEditor({ job, position, total, onPrev, onNext, onDiscard, onSaved
           Salvar rascunho
         </button>
         <button onClick={() => mutation.mutate("published")} disabled={mutation.isPending || !form.name || !form.affiliate_url} className="flex items-center gap-2 rounded-full bg-primary px-6 py-2 text-sm font-black text-primary-foreground shadow-glow disabled:opacity-50">
-          {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />} Publicar
+          {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />} {mutation.isError ? "Tentar salvar novamente" : "Publicar"}
         </button>
       </div>
 

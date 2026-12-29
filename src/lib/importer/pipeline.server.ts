@@ -294,6 +294,7 @@ export type SavePayload = ImportedProduct & {
   auto_sync: boolean;
   sync_frequency: string;
   sync_fields: SyncFieldRules;
+  allow_duplicate: boolean;
   is_featured: boolean;
   is_hot: boolean;
   is_new: boolean;
@@ -303,6 +304,29 @@ export type SavePayload = ImportedProduct & {
 
 export async function saveImported(p: SavePayload, userId: string) {
   if (!p.name || !p.affiliate_url) throw new Error("Produto incompleto: nome e link de afiliado são obrigatórios.");
+
+  // A save request may reach the database even if the browser times out before
+  // receiving its response. Treat a repeated request as success, unless the
+  // admin explicitly chose "Criar cópia" for a detected duplicate.
+  if (!p.allow_duplicate) {
+    const { data: byAffiliate, error: affiliateLookupError } = await supabaseAdmin
+      .from("products")
+      .select("id,slug,name")
+      .eq("affiliate_url", p.affiliate_url)
+      .maybeSingle();
+    if (affiliateLookupError) throw new Error(`Não foi possível verificar se o produto já existe: ${affiliateLookupError.message}`);
+    let existing = byAffiliate;
+    if (!existing && p.source_url) {
+      const { data: bySource, error: sourceLookupError } = await supabaseAdmin
+        .from("products")
+        .select("id,slug,name")
+        .eq("source_url", p.source_url)
+        .maybeSingle();
+      if (sourceLookupError) throw new Error(`Não foi possível verificar o link de origem: ${sourceLookupError.message}`);
+      existing = bySource;
+    }
+    if (existing) return existing;
+  }
 
   let slug = slugify(p.slug || p.name);
   const { data: clash } = await supabaseAdmin.from("products").select("id").eq("slug", slug).maybeSingle();
