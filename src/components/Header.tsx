@@ -79,8 +79,7 @@ export function Header() {
                 <ShoppingBag className="h-5 w-5" strokeWidth={2} />
               </span>
               <div className="hidden flex-col leading-tight sm:flex">
-                <span className="text-sm font-black uppercase tracking-[0.18em] text-foreground">[NOME DA</span>
-                <span className="-mt-1 text-lg font-black leading-none text-primary">MARCA]</span>
+                <span className="text-sm font-black uppercase tracking-[0.18em] text-foreground">{brandName}</span>
               </div>
             </>
           )}

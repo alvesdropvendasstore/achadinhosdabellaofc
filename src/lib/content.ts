@@ -208,7 +208,7 @@ export const defaultSeo: SeoContent = {
   meta_description:
     "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil. Economize em eletrônicos, casa, moda, beleza, games e muito mais",
   keywords: "ofertas, cupons, descontos, achados, promoções",
-  author: "Clube dos Achados",
+  author: "[NOME DA MARCA]",
   canonical_url: "",
   robots: "index,follow",
   og_title: "[NOME DA MARCA] | Ofertas, Cupons e Descontos no Brasil",

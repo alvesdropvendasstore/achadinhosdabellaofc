@@ -1,17 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Flame, Target, Handshake, ShieldCheck } from "lucide-react";
+import { useSiteSettings } from "@/lib/settings";
 
 export const Route = createFileRoute("/sobre")({
   head: () => ({
     meta: [
-      { title: "Sobre — Clube dos Achados" },
-      { name: "description", content: "Conheça o Clube dos Achados: garimpamos as melhores ofertas da internet para você economizar." },
+      { title: "Sobre — [NOME DA MARCA]" },
+      { name: "description", content: "Conheça [NOME DA MARCA]: garimpamos as melhores ofertas da internet para você economizar." },
     ],
   }),
   component: AboutPage,
 });
 
 function AboutPage() {
+  const { data: site } = useSiteSettings();
+  const brandName = site?.name ?? "[NOME DA MARCA]";
+
   return (
     <div className="container-page mt-10 max-w-4xl">
       <span className="inline-block rounded-full bg-primary/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
@@ -21,7 +25,7 @@ function AboutPage() {
         Achados que fazem <span className="text-primary">diferença</span> no seu bolso.
       </h1>
       <p className="mt-4 text-lg text-muted-foreground">
-        O Clube dos Achados nasceu para acabar com aquela sensação de "será que valeu a pena?".
+        {brandName} nasceu para acabar com aquela sensação de "será que valeu a pena?".
         Garimpamos, comparamos e testamos as melhores ofertas das principais lojas do Brasil
         para trazer apenas descontos que economizam de verdade.
       </p>
