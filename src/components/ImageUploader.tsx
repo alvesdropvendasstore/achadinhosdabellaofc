@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImagePlus, Loader2, RefreshCw, Trash2, UploadCloud } from "lucide-react";
+import { ImagePlus, Loader2, RefreshCw, Trash2, UploadCloud, ClipboardPaste, Link2 } from "lucide-react";
 import {
   ACCEPTED_EXT,
   ACCEPTED_MIME,
@@ -49,6 +49,8 @@ export function ImageUploader({
   const [progress, setProgress] = useState(0);
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const pasteRef = useRef<HTMLTextAreaElement>(null);
+  const [imageUrl, setImageUrl] = useState("");
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -95,6 +97,19 @@ export function ImageUploader({
     [bucket, compressToMB, convertToWebP, deleteOnRemove, folder, maxSizeMB, onChange, value]
   );
 
+  const onPaste = (e: React.ClipboardEvent) => {
+    const file = Array.from(e.clipboardData.items).find((item) => item.type.startsWith("image/"))?.getAsFile();
+    if (file) { e.preventDefault(); void handleFile(file); }
+  };
+
+  const applyImageUrl = () => {
+    const url = imageUrl.trim();
+    if (!/^https?:\\/\\//i.test(url)) return toast.error("Cole um endereço de imagem válido (http/https).");
+    onChange(url);
+    setImageUrl("");
+    toast.success("Imagem adicionada pelo link");
+  };
+
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragActive(false);
@@ -115,7 +130,8 @@ export function ImageUploader({
     aspect === "square" ? "aspect-square" : aspect === "wide" ? "aspect-[16/9]" : "min-h-[180px]";
 
   return (
-    <div className={cn("w-full", className)}>
+    <div className={cn("w-full space-y-2", className)}>
+      <input ref={inputRef} type="file" accept={ACCEPTED_MIME.join(",")} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); }} />
       {label && (
         <div className="mb-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {label}
@@ -164,16 +180,6 @@ export function ImageUploader({
               : "border-border bg-muted/20 hover:border-primary/60 hover:bg-muted/30"
           )}
         >
-          <input
-            ref={inputRef}
-            type="file"
-            accept={ACCEPTED_MIME.join(",")}
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void handleFile(f);
-            }}
-          />
           {uploading ? (
             <div className="flex flex-col items-center gap-2">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -204,6 +210,15 @@ export function ImageUploader({
           )}
         </label>
       )}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => pasteRef.current?.focus()} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-bold hover:bg-muted"><ClipboardPaste className="h-3.5 w-3.5" /> Colar imagem (Ctrl+V)</button>
+        <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-bold hover:bg-muted disabled:opacity-50"><ImagePlus className="h-3.5 w-3.5" /> Escolher arquivo</button>
+      </div>
+      <textarea ref={pasteRef} onPaste={onPaste} rows={1} aria-label="Área para colar imagem" placeholder="Clique aqui e pressione Ctrl+V para colar uma imagem copiada" className="w-full resize-none rounded-lg border border-dashed border-border bg-background px-3 py-2 text-xs outline-none focus:border-primary" />
+      <div className="flex gap-2">
+        <input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyImageUrl(); } }} placeholder="Ou cole aqui o link direto da imagem" className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none focus:border-primary" />
+        <button type="button" onClick={applyImageUrl} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 text-xs font-bold hover:bg-muted"><Link2 className="h-3.5 w-3.5" /> Usar link</button>
+      </div>
     </div>
   );
 }
