@@ -31,7 +31,7 @@ export function CategoryGrid() {
     : `sm:grid-cols-3 md:grid-cols-${Math.min(6, Math.max(3, Math.ceil(count / 2)))}`;
 
   return (
-    <section className="container-page mt-6 sm:mt-14">
+    <section className="container-page isabella-category-section mt-6 sm:mt-14">
       <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
         <div>
           <h2 className="text-xl font-black sm:text-3xl">Categorias</h2>
@@ -50,7 +50,7 @@ export function CategoryGrid() {
             key={c.slug}
             to="/ofertas"
             search={{ category: c.slug } as never}
-            className={`group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card ${cardPad} text-center transition hover:-translate-y-1 hover:border-primary/60 hover:bg-primary/5`}
+            className={`group isabella-category-card flex flex-col items-center gap-2 rounded-2xl border border-border bg-card ${cardPad} text-center transition hover:-translate-y-1 hover:border-primary/60 hover:bg-primary/5`}
           >
             <span className={`grid place-items-center rounded-2xl bg-muted transition group-hover:bg-primary group-hover:text-primary-foreground ${iconBox}`}>
               {c.icon ?? "🏷️"}
