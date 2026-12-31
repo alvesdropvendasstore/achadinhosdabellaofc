@@ -45,9 +45,9 @@ export function Footer() {
   const { data: social } = useContent("sociais");
   const { data: newsletter } = useContent("newsletter");
 
-  const brandName = site?.name ?? general?.site_name ?? "[NOME DA MARCA]";
+  const brandName = "Achados da Bella";
   const description = general?.footer_description ?? "";
-  const copyright = (general?.copyright ?? "© {year} [NOME DA MARCA].").replace("{year}", String(new Date().getFullYear()));
+  const copyright = (general?.copyright ?? "© {year} Achados da Bella.").replace("{year}", String(new Date().getFullYear()));
   const activePartners = (partners ?? []).filter((p) => p.enabled).sort((a, b) => a.order - b.order);
   const socialKeys = social ? (Object.keys(social) as (keyof SocialLinks)[]).filter((k) => social[k].enabled && social[k].url) : [];
 
@@ -64,7 +64,7 @@ export function Footer() {
                   <ShoppingBag className="h-5 w-5" strokeWidth={2} />
                 </span>
                 <div className="flex flex-col leading-tight">
-                  <span className="text-sm font-black uppercase tracking-[0.16em] text-primary">{brandName}</span>
+                  <span className="text-sm font-black tracking-[0.04em] text-primary">{brandName}</span>
                 </div>
               </>
             )}
