@@ -54,11 +54,12 @@ export function Hero() {
   const s = slides[Math.min(i, slides.length - 1)];
   const img = (isMobile ? (s.mobile_image_url ?? s.image_url) : s.image_url) as string;
   const overlay = overlaySettings?.[device] ?? {};
-  const opacity = Math.max(0, Math.min(1, Number(overlay.opacity ?? (isMobile ? 0.75 : 0.85))));
-  const coverage = Math.max(20, Math.min(100, Number(overlay.coverage ?? (isMobile ? 55 : 58))));
+  const opacity = Math.max(0, Math.min(1, Number(overlay.opacity ?? (isMobile ? 0.82 : 0.94))));
+  const coverage = Math.max(20, Math.min(100, Number(overlay.coverage ?? (isMobile ? 62 : 76))));
   const direction = overlay.direction ?? (isMobile ? "bottom" : "left");
   const gradientDirection = direction === "right" ? "270deg" : direction === "top" ? "180deg" : direction === "bottom" ? "0deg" : "90deg";
-  const gradientMidpoint = Math.round(coverage * 0.72);
+  const gradientMidpoint = Math.round(coverage * 0.48);
+  const gradientEnd = Math.min(100, coverage + Math.round((100 - coverage) * 0.45));
   const heightStyle = isMobile
     ? { aspectRatio: "1 / 1" as const }
     : { aspectRatio: "1920 / 720" as const };
@@ -92,7 +93,10 @@ export function Hero() {
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
-            style={{ backgroundImage: `linear-gradient(${gradientDirection}, hsl(var(--background)) 0%, hsl(var(--background) / 0.85) ${gradientMidpoint}%, transparent ${coverage}%)`, opacity }}
+            style={{
+              backgroundImage: `linear-gradient(${gradientDirection}, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.90) ${gradientMidpoint}%, rgba(255,255,255,0.52) ${coverage}%, rgba(255,255,255,0) ${gradientEnd}%)`,
+              opacity,
+            }}
           />
           {(s.title || s.subtitle || s.button_text) && (
             <>
@@ -101,8 +105,8 @@ export function Hero() {
                   <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/30 sm:px-3 sm:py-1 sm:text-xs">
                     <Zap className="h-3 w-3" /> Destaque
                   </span>
-                  {s.title && <h1 className="text-2xl font-black leading-tight sm:text-5xl">{s.title}</h1>}
-                  {s.subtitle && <p className="max-w-md text-sm text-muted-foreground sm:text-base">{s.subtitle}</p>}
+                  {s.title && <h1 className="text-2xl font-black leading-tight text-slate-950 sm:text-5xl">{s.title}</h1>}
+                  {s.subtitle && <p className="max-w-md text-sm text-slate-700 sm:text-base">{s.subtitle}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {showButton && s.button_text && s.button_link && (
                       <Link to={s.button_link} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-glow transition hover:brightness-110 sm:px-6 sm:py-3 sm:text-sm">
