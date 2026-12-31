@@ -20,7 +20,7 @@ export function Hero() {
     },
     staleTime: 60_000,
   });
-  const showButton = heroSettings?.show_button === true;
+  const showButton = heroSettings?.show_button !== false;
 
   const { data: overlaySettings } = useQuery({
     queryKey: ["hero-overlay-settings"],
