@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { BRAND_NAME } from "@/lib/settings";
 
 /* ---------------- Types ---------------- */
 
@@ -138,14 +139,14 @@ export type TypographyContent = { desktop: TypographyViewport; mobile: Typograph
 /* ---------------- Defaults ---------------- */
 
 export const defaultGeneral: GeneralContent = {
-  site_name: "[NOME DA MARCA]",
+  site_name: BRAND_NAME,
   site_slogan: "Os melhores achados da internet",
   home_title: "Até 70% OFF nos maiores achados",
   home_subtitle: "Descontos reais, garimpados a cada hora nas melhores lojas do Brasil.",
   footer_description:
     "As melhores ofertas da internet, garimpadas todo dia para você economizar de verdade.",
   copyright:
-    "© {year} [NOME DA MARCA]. Alguns links são de afiliados — ao comprar, você apoia o projeto sem pagar nada a mais.",
+    "© {year} Achados da Bella. Alguns links são de afiliados — ao comprar, você apoia o projeto sem pagar nada a mais.",
   contact_email: "",
   contact_phone: "",
   whatsapp: "",
@@ -208,13 +209,13 @@ export const defaultSeo: SeoContent = {
   meta_description:
     "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil. Economize em eletrônicos, casa, moda, beleza, games e muito mais",
   keywords: "ofertas, cupons, descontos, achados, promoções",
-  author: "[NOME DA MARCA]",
+  author: BRAND_NAME,
   canonical_url: "",
   robots: "index,follow",
   og_title: "[NOME DA MARCA] | Ofertas, Cupons e Descontos no Brasil",
   og_description:
     "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil.",
-  twitter_title: "[NOME DA MARCA]",
+  twitter_title: BRAND_NAME,
   twitter_description:
     "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil.",
 };
@@ -316,7 +317,7 @@ export type AuthContent = {
 
 export const defaultAuth: AuthContent = {
   logo_url: null,
-  brand_name: "[NOME DA MARCA]",
+  brand_name: BRAND_NAME,
   signin_title: "Entrar",
   signin_subtitle: "Acesse sua conta para salvar favoritos e receber ofertas.",
   signup_title: "Criar conta",
@@ -363,7 +364,21 @@ async function fetchContent<K extends ContentKey>(key: K): Promise<ContentValue<
   if (!data?.value) return fallback;
   // shallow merge so newly added fields still get defaults
   if (Array.isArray(fallback)) return (data.value as ContentValue<K>) ?? fallback;
-  return { ...(fallback as object), ...(data.value as object) } as ContentValue<K>;
+  const merged = { ...(fallback as object), ...(data.value as object) } as Record<string, unknown>;
+  // Keep legacy CMS values aligned with the official brand without touching URLs or slugs.
+  const normalizeBrand = (value: unknown): unknown => {
+    if (typeof value === "string") {
+      return value
+        .replace(/\\[NOME DA MARCA\\]/gi, BRAND_NAME)
+        .replace(/Achadinhos\\s+da\\s+Bella/gi, BRAND_NAME)
+        .replace(/Clube dos Achados/gi, BRAND_NAME)
+        .replace(/ACHADOS DA BELLA/gi, BRAND_NAME);
+    }
+    if (Array.isArray(value)) return value.map(normalizeBrand);
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, normalizeBrand(v)]));
+    return value;
+  };
+  return normalizeBrand(merged) as ContentValue<K>;
 }
 
 export function useContent<K extends ContentKey>(key: K) {
