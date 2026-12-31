@@ -32,9 +32,9 @@ export function Hero() {
   const { data: overlaySettings } = useQuery({
     queryKey: ["hero-overlay-settings"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("settings").select("value").eq("key", "hero_overlay").maybeSingle();
+      const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle();
       if (error) throw error;
-      return (data?.value ?? {}) as Record<string, { opacity?: number; coverage?: number; direction?: string }>;
+      return ((data?.value as Record<string, unknown> | null)?.overlay ?? {}) as Record<string, { opacity?: number; coverage?: number; direction?: string }>;
     },
     staleTime: 60_000,
   });
