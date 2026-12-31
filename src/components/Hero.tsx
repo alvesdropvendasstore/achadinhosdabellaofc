@@ -11,6 +11,17 @@ export function Hero() {
   const isMobile = viewport === "mobile";
   const device: BannerDevice = isMobile ? "mobile" : "desktop";
 
+  const { data: heroSettings } = useQuery({
+    queryKey: ["hero-display-settings"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle();
+      if (error) throw error;
+      return (data?.value as Record<string, unknown> | null) ?? {};
+    },
+    staleTime: 60_000,
+  });
+  const showButton = heroSettings?.show_button !== false;
+
   const { data: overlaySettings } = useQuery({
     queryKey: ["hero-overlay-settings"],
     queryFn: async () => {
@@ -93,7 +104,7 @@ export function Hero() {
                   {s.title && <h1 className="text-2xl font-black leading-tight sm:text-5xl">{s.title}</h1>}
                   {s.subtitle && <p className="max-w-md text-sm text-muted-foreground sm:text-base">{s.subtitle}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {s.button_text && s.button_link && (
+                    {showButton && s.button_text && s.button_link && (
                       <Link to={s.button_link} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-glow transition hover:brightness-110 sm:px-6 sm:py-3 sm:text-sm">
                         {s.button_text}
                       </Link>
