@@ -43,7 +43,7 @@ export function Header() {
   const { data: vipContent } = useVipContent();
   const visibleNav = vipContent?.enabled === false ? nav.filter((item) => item.to !== "/vip") : nav;
   const logo = site?.logo_url ?? null;
-  const brandName = site?.name ?? "[NOME DA MARCA]";
+  const brandName = site?.name ?? "Achados da Bella";
   const avatarUrl = useAvatarUrl(user?.id);
 
   const submitSearch = (e: React.FormEvent) => {
@@ -82,7 +82,7 @@ export function Header() {
                 <ShoppingBag className="h-5 w-5" strokeWidth={2} />
               </span>
               <div className="hidden flex-col leading-tight sm:flex">
-                <span className="text-sm font-black uppercase tracking-[0.18em] text-foreground">{brandName}</span>
+                <span className="text-sm font-black tracking-[0.04em] text-foreground">{brandName}</span>
               </div>
             </>
           )}
