@@ -6,24 +6,6 @@ import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { fetchBanners, type Banner, type BannerDevice } from "@/lib/db";
 import { useViewport } from "@/lib/viewport";
 
-function WhatsAppOutlineIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className={className}
-    >
-      <path d="M12 21a9 9 0 1 0-7.8-4.5L3 21l4.6-1.2A9 9 0 0 0 12 21Z" />
-      <path d="M9.2 8.4c.3 0 .5.2.6.4l.6 1.4c.1.2 0 .4-.1.6l-.5.6c-.1.2-.2.3-.1.5.3.7 1.3 1.9 2.5 2.4.2.1.4 0 .5-.1l.6-.6c.2-.2.4-.2.6-.1l1.4.6c.2.1.4.3.4.6 0 .8-.6 1.5-1.4 1.6-.4 0-.8 0-1.3-.1-2.6-.7-4.7-3-5.3-5.2-.2-.5-.2-1-.2-1.4.1-.8.8-1.4 1.6-1.4h.1Z" />
-    </svg>
-  );
-}
-
 export function Hero() {
   const viewport = useViewport();
   const isMobile = viewport === "mobile";
@@ -116,10 +98,6 @@ export function Hero() {
                         {s.button_text}
                       </Link>
                     )}
-                    <Link to="/vip" search={{ preview: undefined }} className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-background/70 px-4 py-2 text-xs font-bold text-primary backdrop-blur transition hover:bg-primary hover:text-primary-foreground sm:px-6 sm:py-3 sm:text-sm">
-                      <WhatsAppOutlineIcon className="h-4 w-4 shrink-0" />
-                      Entrar no Grupo VIP
-                    </Link>
                   </div>
                 </div>
               </div>
