@@ -81,7 +81,7 @@ export function Hero() {
           })}
           {(s.title || s.subtitle || s.button_text) && (
             <>
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent sm:bg-[linear-gradient(90deg,hsl(var(--background)/0.78)_0%,hsl(var(--background)/0.38)_32%,transparent_58%)]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-transparent sm:bg-[linear-gradient(90deg,hsl(var(--background)/0.52)_0%,hsl(var(--background)/0.22)_24%,transparent_48%)]" />
               <div className="absolute inset-0 flex items-end p-4 sm:items-center sm:p-12">
                 <div className="flex max-w-xl flex-col gap-2">
                   <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/30 sm:px-3 sm:py-1 sm:text-xs">
