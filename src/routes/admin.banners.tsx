@@ -53,7 +53,7 @@ function AdminBanners() {
   });
   const [editing, setEditing] = useState<Partial<Row> | null>(null);
   const [clipboard, setClipboard] = useState<ClipboardSettings | null>(null);
-  const defaultOverlay = { desktop: { opacity: 0.24, coverage: 58, direction: "left" }, mobile: { opacity: 0.10, coverage: 42, direction: "bottom" } };
+  const defaultOverlay = { desktop: { opacity: 0.85, coverage: 58, direction: "left" }, mobile: { opacity: 0.75, coverage: 55, direction: "bottom" } };
   const { data: savedOverlay } = useQuery({ queryKey: ["hero-overlay-settings"], queryFn: async () => { const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle(); if (error) throw error; return (((data?.value as Record<string, unknown> | null)?.overlay ?? defaultOverlay) as typeof defaultOverlay); } });
   const [overlayDraft, setOverlayDraft] = useState(defaultOverlay);
   useEffect(() => { if (savedOverlay) setOverlayDraft({ desktop: { ...defaultOverlay.desktop, ...savedOverlay.desktop }, mobile: { ...defaultOverlay.mobile, ...savedOverlay.mobile } }); }, [savedOverlay]);
@@ -82,7 +82,7 @@ function AdminBanners() {
         <div className="grid gap-5 lg:grid-cols-2">
           {(["desktop", "mobile"] as const).map((device) => { const cfg = overlayDraft[device]; return <div key={device} className="rounded-xl border border-border p-4">
             <h3 className="mb-3 font-bold">{device === "desktop" ? "Desktop" : "Mobile"}</h3>
-            <L label={"Intensidade do brilho · " + Math.round(cfg.opacity * 100) + "%"}><input type="range" min="0" max="70" value={Math.round(cfg.opacity * 100)} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], opacity: Number(e.target.value) / 100 } }))} /></L>
+            <L label={"Intensidade do brilho · " + Math.round(cfg.opacity * 100) + "%"}><input type="range" min="0" max="100" value={Math.round(cfg.opacity * 100)} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], opacity: Number(e.target.value) / 100 } }))} /></L>
             <div className="mt-3"><L label={"Alcance do degradê · " + cfg.coverage + "%"}><input type="range" min="20" max="100" value={cfg.coverage} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], coverage: Number(e.target.value) } }))} /></L></div>
             <div className="mt-3"><L label="Direção do efeito"><select className="input" value={cfg.direction} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], direction: e.target.value } }))}>{(device === "desktop" ? [{v:"left",t:"Da esquerda para a direita"},{v:"right",t:"Da direita para a esquerda"}] : [{v:"bottom",t:"De baixo para cima"},{v:"top",t:"De cima para baixo"}]).map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}</select></L></div>
           </div>; })}
