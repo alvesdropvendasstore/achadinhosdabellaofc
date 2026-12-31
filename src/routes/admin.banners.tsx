@@ -53,6 +53,12 @@ function AdminBanners() {
   });
   const [editing, setEditing] = useState<Partial<Row> | null>(null);
   const [clipboard, setClipboard] = useState<ClipboardSettings | null>(null);
+  const defaultOverlay = { desktop: { opacity: 0.24, coverage: 58, direction: "left" }, mobile: { opacity: 0.10, coverage: 42, direction: "bottom" } };
+  const { data: savedOverlay } = useQuery({ queryKey: ["hero-overlay-settings"], queryFn: async () => { const { data, error } = await supabase.from("settings").select("value").eq("key", "hero_overlay").maybeSingle(); if (error) throw error; return (data?.value ?? defaultOverlay) as typeof defaultOverlay; } });
+  const [overlayDraft, setOverlayDraft] = useState(defaultOverlay);
+  useEffect(() => { if (savedOverlay) setOverlayDraft({ desktop: { ...defaultOverlay.desktop, ...savedOverlay.desktop }, mobile: { ...defaultOverlay.mobile, ...savedOverlay.mobile } }); }, [savedOverlay]);
+  const [savingOverlay, setSavingOverlay] = useState(false);
+  const saveOverlay = async () => { setSavingOverlay(true); const { error } = await supabase.from("settings").upsert({ key: "hero_overlay", value: overlayDraft }, { onConflict: "key" }); setSavingOverlay(false); if (error) return toast.error(`Não foi possível salvar o degradê: ${error.message}`); await qc.invalidateQueries({ queryKey: ["hero-overlay-settings"] }); toast.success("Efeito do banner atualizado!"); };
 
   const desktopRows = rows.filter((r) => r.device === "desktop");
   const mobileRows = rows.filter((r) => r.device === "mobile");
@@ -71,6 +77,18 @@ function AdminBanners() {
         </p>
       </div>
 
+      <div className="mt-6 rounded-2xl border border-border bg-card/50 p-4 sm:p-6">
+        <div className="mb-4"><h2 className="text-xl font-black">Efeito de degradê dos banners</h2><p className="text-sm text-muted-foreground">Ajuste a intensidade, o alcance e a direção do brilho branco. Desktop e Mobile têm configurações independentes.</p></div>
+        <div className="grid gap-5 lg:grid-cols-2">
+          {(["desktop", "mobile"] as const).map((device) => { const cfg = overlayDraft[device]; return <div key={device} className="rounded-xl border border-border p-4">
+            <h3 className="mb-3 font-bold">{device === "desktop" ? "Desktop" : "Mobile"}</h3>
+            <L label={"Intensidade do brilho · " + Math.round(cfg.opacity * 100) + "%"}><input type="range" min="0" max="70" value={Math.round(cfg.opacity * 100)} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], opacity: Number(e.target.value) / 100 } }))} /></L>
+            <div className="mt-3"><L label={"Alcance do degradê · " + cfg.coverage + "%"}><input type="range" min="20" max="100" value={cfg.coverage} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], coverage: Number(e.target.value) } }))} /></L></div>
+            <div className="mt-3"><L label="Direção do efeito"><select className="input" value={cfg.direction} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], direction: e.target.value } }))}>{(device === "desktop" ? [{v:"left",t:"Da esquerda para a direita"},{v:"right",t:"Da direita para a esquerda"}] : [{v:"bottom",t:"De baixo para cima"},{v:"top",t:"De cima para baixo"}]).map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}</select></L></div>
+          </div>; })}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">O efeito fica ativado por padrão. Intensidade 0% deixa o degradê invisível.</p><button onClick={saveOverlay} disabled={savingOverlay} className="rounded-full bg-primary px-5 py-2 text-sm font-black text-primary-foreground disabled:opacity-60">{savingOverlay ? "Salvando…" : "Salvar efeito dos banners"}</button></div>
+      </div>
       <Section
         title="Banner Desktop" subtitle="Proporção 16:9 · Recomendado 1920×820"
         icon={<Monitor className="h-5 w-5" />} rows={desktopRows} allRows={rows} device="desktop"
