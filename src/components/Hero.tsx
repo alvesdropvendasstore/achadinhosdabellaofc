@@ -61,10 +61,11 @@ export function Hero() {
   const s = slides[Math.min(i, slides.length - 1)];
   const img = (isMobile ? (s.mobile_image_url ?? s.image_url) : s.image_url) as string;
   const overlay = overlaySettings?.[device] ?? {};
-  const opacity = Math.max(0, Math.min(0.7, Number(overlay.opacity ?? (isMobile ? 0.10 : 0.24))));
-  const coverage = Math.max(20, Math.min(100, Number(overlay.coverage ?? (isMobile ? 42 : 58))));
+  const opacity = Math.max(0, Math.min(1, Number(overlay.opacity ?? (isMobile ? 0.75 : 0.85))));
+  const coverage = Math.max(20, Math.min(100, Number(overlay.coverage ?? (isMobile ? 55 : 58))));
   const direction = overlay.direction ?? (isMobile ? "bottom" : "left");
   const gradientDirection = direction === "right" ? "270deg" : direction === "top" ? "180deg" : direction === "bottom" ? "0deg" : "90deg";
+  const gradientMidpoint = Math.round(coverage * 0.72);
   const heightStyle = isMobile
     ? { aspectRatio: "1 / 1" as const }
     : { aspectRatio: "1920 / 720" as const };
@@ -98,7 +99,7 @@ export function Hero() {
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
-            style={{ backgroundImage: `linear-gradient(${gradientDirection}, hsl(var(--background) / ${opacity}) 0%, hsl(var(--background) / ${opacity * 0.42}) ${Math.round(coverage * 0.45)}%, transparent ${coverage}%)` }}
+            style={{ backgroundImage: `linear-gradient(${gradientDirection}, hsl(var(--background)) 0%, hsl(var(--background) / 0.85) ${gradientMidpoint}%, transparent ${coverage}%)`, opacity }}
           />
           {(s.title || s.subtitle || s.button_text) && (
             <>
