@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { fetchBanners, type Banner, type BannerDevice } from "@/lib/db";
 import { useViewport } from "@/lib/viewport";
@@ -28,6 +29,16 @@ export function Hero() {
   const isMobile = viewport === "mobile";
   const device: BannerDevice = isMobile ? "mobile" : "desktop";
 
+  const { data: overlaySettings } = useQuery({
+    queryKey: ["hero-overlay-settings"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("settings").select("value").eq("key", "hero_overlay").maybeSingle();
+      if (error) throw error;
+      return (data?.value ?? {}) as Record<string, { opacity?: number; coverage?: number; direction?: string }>;
+    },
+    staleTime: 60_000,
+  });
+
   const { data: banners } = useQuery({
     queryKey: ["banners", device],
     queryFn: () => fetchBanners(device),
@@ -49,6 +60,11 @@ export function Hero() {
 
   const s = slides[Math.min(i, slides.length - 1)];
   const img = (isMobile ? (s.mobile_image_url ?? s.image_url) : s.image_url) as string;
+  const overlay = overlaySettings?.[device] ?? {};
+  const opacity = Math.max(0, Math.min(0.7, Number(overlay.opacity ?? (isMobile ? 0.10 : 0.24))));
+  const coverage = Math.max(20, Math.min(100, Number(overlay.coverage ?? (isMobile ? 42 : 58))));
+  const direction = overlay.direction ?? (isMobile ? "bottom" : "left");
+  const gradientDirection = direction === "right" ? "270deg" : direction === "top" ? "180deg" : direction === "bottom" ? "0deg" : "90deg";
   const heightStyle = isMobile
     ? { aspectRatio: "1 / 1" as const }
     : { aspectRatio: "1920 / 720" as const };
@@ -81,7 +97,8 @@ export function Hero() {
           })}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,hsl(var(--background)/0.10)_0%,transparent_42%)] sm:bg-[linear-gradient(90deg,hsl(var(--background)/0.24)_0%,hsl(var(--background)/0.10)_26%,transparent_58%)]"
+            className="pointer-events-none absolute inset-0"
+            style={{ backgroundImage: `linear-gradient(${gradientDirection}, hsl(var(--background) / ${opacity}) 0%, hsl(var(--background) / ${opacity * 0.42}) ${Math.round(coverage * 0.45)}%, transparent ${coverage}%)` }}
           />
           {(s.title || s.subtitle || s.button_text) && (
             <>
