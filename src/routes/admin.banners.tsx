@@ -62,10 +62,10 @@ function AdminBanners() {
     queryFn: async () => {
       const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle();
       if (error) throw error;
-      return (data?.value as Record<string, unknown> | null)?.show_button !== false;
+      return (data?.value as Record<string, unknown> | null)?.show_button === true;
     },
   });
-  const [buttonEnabledDraft, setButtonEnabledDraft] = useState(true);
+  const [buttonEnabledDraft, setButtonEnabledDraft] = useState(false);
   useEffect(() => { if (savedButtonEnabled !== undefined) setButtonEnabledDraft(savedButtonEnabled); }, [savedButtonEnabled]);
   const [savingButtonEnabled, setSavingButtonEnabled] = useState(false);
   const saveButtonEnabled = async () => {
