@@ -369,8 +369,8 @@ async function fetchContent<K extends ContentKey>(key: K): Promise<ContentValue<
   const normalizeBrand = (value: unknown): unknown => {
     if (typeof value === "string") {
       return value
-        .replace(/\\[NOME DA MARCA\\]/gi, BRAND_NAME)
-        .replace(/Achadinhos\\s+da\\s+Bella/gi, BRAND_NAME)
+        .replace(/\[NOME DA MARCA\]/gi, BRAND_NAME)
+        .replace(/Achadinhos\s+da\s+Bella/gi, BRAND_NAME)
         .replace(/Clube dos Achados/gi, BRAND_NAME)
         .replace(/ACHADOS DA BELLA/gi, BRAND_NAME);
     }
