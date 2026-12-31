@@ -76,20 +76,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "[NOME DA MARCA] | Ofertas, Cupons e Descontos" },
+      { title: "Achados da Bella | Ofertas, Cupons e Descontos" },
       {
         name: "description",
         content:
-          "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da [NOME DA MARCA].",
+          "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da Achados da Bella.",
       },
-      { name: "author", content: "[NOME DA MARCA]" },
-      { property: "og:title", content: "[NOME DA MARCA] | Ofertas, Cupons e Descontos" },
-      { property: "og:description", content: "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da [NOME DA MARCA]." },
+      { name: "author", content: "Achados da Bella" },
+      { property: "og:title", content: "Achados da Bella | Ofertas, Cupons e Descontos" },
+      { property: "og:site_name", content: "Achados da Bella" },
+      { property: "og:description", content: "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da Achados da Bella." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#E83E78" },
-      { name: "twitter:title", content: "[NOME DA MARCA] | Ofertas, Cupons e Descontos" },
-      { name: "twitter:description", content: "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da [NOME DA MARCA]." },
+      { name: "twitter:title", content: "Achados da Bella | Ofertas, Cupons e Descontos" },
+      { name: "twitter:description", content: "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da Achados da Bella." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/Pxx0boiZH8d5VEGshkLUA7VOXjn2/social-images/social-1784346190998-Social_Image.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/Pxx0boiZH8d5VEGshkLUA7VOXjn2/social-images/social-1784346190998-Social_Image.webp" },
     ],
@@ -193,6 +194,7 @@ function SiteHeadSync() {
     setMeta('meta[name="keywords"]', seo?.keywords, { name: "keywords" });
     setMeta('meta[name="author"]', seo?.author, { name: "author" });
     setMeta('meta[name="robots"]', seo?.robots, { name: "robots" });
+    setMeta('meta[property="og:site_name"]', "Achados da Bella", { property: "og:site_name" });
     setMeta('meta[property="og:title"]', seo?.og_title || title || undefined);
     setMeta('meta[property="og:description"]', seo?.og_description || seo?.meta_description);
     setMeta('meta[name="twitter:title"]', seo?.twitter_title || title || undefined);
