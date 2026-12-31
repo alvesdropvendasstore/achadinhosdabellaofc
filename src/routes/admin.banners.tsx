@@ -54,11 +54,11 @@ function AdminBanners() {
   const [editing, setEditing] = useState<Partial<Row> | null>(null);
   const [clipboard, setClipboard] = useState<ClipboardSettings | null>(null);
   const defaultOverlay = { desktop: { opacity: 0.24, coverage: 58, direction: "left" }, mobile: { opacity: 0.10, coverage: 42, direction: "bottom" } };
-  const { data: savedOverlay } = useQuery({ queryKey: ["hero-overlay-settings"], queryFn: async () => { const { data, error } = await supabase.from("settings").select("value").eq("key", "hero_overlay").maybeSingle(); if (error) throw error; return (data?.value ?? defaultOverlay) as typeof defaultOverlay; } });
+  const { data: savedOverlay } = useQuery({ queryKey: ["hero-overlay-settings"], queryFn: async () => { const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle(); if (error) throw error; return (((data?.value as Record<string, unknown> | null)?.overlay ?? defaultOverlay) as typeof defaultOverlay); } });
   const [overlayDraft, setOverlayDraft] = useState(defaultOverlay);
   useEffect(() => { if (savedOverlay) setOverlayDraft({ desktop: { ...defaultOverlay.desktop, ...savedOverlay.desktop }, mobile: { ...defaultOverlay.mobile, ...savedOverlay.mobile } }); }, [savedOverlay]);
   const [savingOverlay, setSavingOverlay] = useState(false);
-  const saveOverlay = async () => { setSavingOverlay(true); const { error } = await supabase.from("settings").upsert({ key: "hero_overlay", value: overlayDraft }, { onConflict: "key" }); setSavingOverlay(false); if (error) return toast.error(`Não foi possível salvar o degradê: ${error.message}`); await qc.invalidateQueries({ queryKey: ["hero-overlay-settings"] }); toast.success("Efeito do banner atualizado!"); };
+  const saveOverlay = async () => { setSavingOverlay(true); const { data: current, error: readError } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle(); if (readError) { setSavingOverlay(false); return toast.error(`Não foi possível carregar as configurações: ${readError.message}`); } const currentValue = (current?.value ?? {}) as Record<string, unknown>; const { error } = await supabase.from("settings").upsert({ key: "hero", value: { ...currentValue, overlay: overlayDraft } }, { onConflict: "key" }); setSavingOverlay(false); if (error) return toast.error(`Não foi possível salvar o degradê: ${error.message}`); await qc.invalidateQueries({ queryKey: ["hero-overlay-settings"] }); toast.success("Efeito do banner atualizado!"); };
 
   const desktopRows = rows.filter((r) => r.device === "desktop");
   const mobileRows = rows.filter((r) => r.device === "mobile");
