@@ -62,10 +62,10 @@ function AdminBanners() {
     queryFn: async () => {
       const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle();
       if (error) throw error;
-      return (data?.value as Record<string, unknown> | null)?.show_button === true;
+      return (data?.value as Record<string, unknown> | null)?.show_button !== false;
     },
   });
-  const [buttonEnabledDraft, setButtonEnabledDraft] = useState(false);
+  const [buttonEnabledDraft, setButtonEnabledDraft] = useState(true);
   useEffect(() => { if (savedButtonEnabled !== undefined) setButtonEnabledDraft(savedButtonEnabled); }, [savedButtonEnabled]);
   const [savingButtonEnabled, setSavingButtonEnabled] = useState(false);
   const saveButtonEnabled = async () => {
@@ -99,6 +99,24 @@ function AdminBanners() {
         <p className="text-sm text-muted-foreground">
           Editor profissional com reposicionamento, área segura, grid, undo/redo e pré-visualização em tempo real.
         </p>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-border bg-card/50 p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-black">Botão do banner principal</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Você pode ocultar ou mostrar o botão sem apagar o texto nem o link configurados no banner.</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" checked={buttonEnabledDraft} onChange={(e) => setButtonEnabledDraft(e.target.checked)} />
+              {buttonEnabledDraft ? "Botão ativado" : "Botão oculto"}
+            </label>
+            <button onClick={saveButtonEnabled} disabled={savingButtonEnabled} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
+              {savingButtonEnabled ? "Salvando…" : "Salvar"}
+            </button>
+          </div>
+        </div>
       </div>
 
       <div className="mt-6 rounded-2xl border border-border bg-card/50 p-4 sm:p-6">
