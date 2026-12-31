@@ -57,6 +57,30 @@ function AdminBanners() {
   const { data: savedOverlay } = useQuery({ queryKey: ["hero-overlay-settings"], queryFn: async () => { const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle(); if (error) throw error; return (((data?.value as Record<string, unknown> | null)?.overlay ?? defaultOverlay) as typeof defaultOverlay); } });
   const [overlayDraft, setOverlayDraft] = useState(defaultOverlay);
   useEffect(() => { if (savedOverlay) setOverlayDraft({ desktop: { ...defaultOverlay.desktop, ...savedOverlay.desktop }, mobile: { ...defaultOverlay.mobile, ...savedOverlay.mobile } }); }, [savedOverlay]);
+  const { data: savedButtonEnabled } = useQuery({
+    queryKey: ["hero-button-enabled"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle();
+      if (error) throw error;
+      return (data?.value as Record<string, unknown> | null)?.show_button !== false;
+    },
+  });
+  const [buttonEnabledDraft, setButtonEnabledDraft] = useState(true);
+  useEffect(() => { if (savedButtonEnabled !== undefined) setButtonEnabledDraft(savedButtonEnabled); }, [savedButtonEnabled]);
+  const [savingButtonEnabled, setSavingButtonEnabled] = useState(false);
+  const saveButtonEnabled = async () => {
+    setSavingButtonEnabled(true);
+    const { data: current, error: readError } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle();
+    if (readError) { setSavingButtonEnabled(false); return toast.error(`Não foi possível carregar as configurações: ${readError.message}`); }
+    const currentValue = (current?.value ?? {}) as Record<string, unknown>;
+    const { error } = await supabase.from("settings").upsert({ key: "hero", value: { ...currentValue, show_button: buttonEnabledDraft } }, { onConflict: "key" });
+    setSavingButtonEnabled(false);
+    if (error) return toast.error(`Não foi possível salvar a visibilidade do botão: ${error.message}`);
+    await qc.invalidateQueries({ queryKey: ["hero-display-settings"] });
+    await qc.invalidateQueries({ queryKey: ["hero-button-enabled"] });
+    toast.success(buttonEnabledDraft ? "Botão do banner ativado!" : "Botão do banner ocultado!");
+  };
+
   const [savingOverlay, setSavingOverlay] = useState(false);
   const saveOverlay = async () => { setSavingOverlay(true); const { data: current, error: readError } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle(); if (readError) { setSavingOverlay(false); return toast.error(`Não foi possível carregar as configurações: ${readError.message}`); } const currentValue = (current?.value ?? {}) as Record<string, unknown>; const { error } = await supabase.from("settings").upsert({ key: "hero", value: { ...currentValue, overlay: overlayDraft } }, { onConflict: "key" }); setSavingOverlay(false); if (error) return toast.error(`Não foi possível salvar o degradê: ${error.message}`); await qc.invalidateQueries({ queryKey: ["hero-overlay-settings"] }); toast.success("Efeito do banner atualizado!"); };
 
@@ -88,6 +112,19 @@ function AdminBanners() {
           </div>; })}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">O efeito fica ativado por padrão. Intensidade 0% deixa o degradê invisível.</p><button onClick={saveOverlay} disabled={savingOverlay} className="rounded-full bg-primary px-5 py-2 text-sm font-black text-primary-foreground disabled:opacity-60">{savingOverlay ? "Salvando…" : "Salvar efeito dos banners"}</button></div>
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card/50 p-4 sm:p-6">
+        <div>
+          <h2 className="text-lg font-black">Botão do banner principal</h2>
+          <p className="text-sm text-muted-foreground">Controle se o botão configurado nos banners aparece na página inicial. O título, subtítulo e selo Destaque continuam visíveis.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className={`text-xs font-bold ${buttonEnabledDraft ? "text-primary" : "text-muted-foreground"}`}>{buttonEnabledDraft ? "Visível" : "Oculto"}</span>
+          <button type="button" role="switch" aria-checked={buttonEnabledDraft} onClick={() => setButtonEnabledDraft((v) => !v)} className={`relative h-7 w-12 rounded-full transition ${buttonEnabledDraft ? "bg-primary" : "bg-muted"}`}>
+            <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${buttonEnabledDraft ? "left-6" : "left-1"}`} />
+          </button>
+          <button onClick={saveButtonEnabled} disabled={savingButtonEnabled || savedButtonEnabled === undefined} className="rounded-full bg-primary px-4 py-2 text-sm font-black text-primary-foreground disabled:opacity-60">{savingButtonEnabled ? "Salvando…" : "Salvar"}</button>
+        </div>
       </div>
       <Section
         title="Banner Desktop" subtitle="Proporção 16:9 · Recomendado 1920×820"
