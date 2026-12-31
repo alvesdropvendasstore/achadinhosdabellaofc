@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+export const BRAND_NAME = "Achados da Bella";
+
 export type SiteSettings = {
   name: string;
   slogan: string;
@@ -13,7 +15,7 @@ export type SiteSettings = {
 };
 
 export const defaultSite: SiteSettings = {
-  name: "[NOME DA MARCA]",
+  name: BRAND_NAME,
   slogan: "",
   logo_url: null,
   favicon_url: null,
@@ -25,7 +27,7 @@ export const defaultSite: SiteSettings = {
 
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   const { data } = await supabase.from("settings").select("value").eq("key", "site").maybeSingle();
-  return { ...defaultSite, ...((data?.value as Partial<SiteSettings>) ?? {}) };
+  return { ...defaultSite, ...((data?.value as Partial<SiteSettings>) ?? {}), name: BRAND_NAME };
 }
 
 export function useSiteSettings() {
