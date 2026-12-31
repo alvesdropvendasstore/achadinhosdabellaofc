@@ -122,12 +122,45 @@ function AdminBanners() {
       <div className="mt-6 rounded-2xl border border-border bg-card/50 p-4 sm:p-6">
         <div className="mb-4"><h2 className="text-xl font-black">Efeito de degradê dos banners</h2><p className="text-sm text-muted-foreground">Ajuste a intensidade, o alcance e a direção do brilho branco. Desktop e Mobile têm configurações independentes.</p></div>
         <div className="grid gap-5 lg:grid-cols-2">
-          {(["desktop", "mobile"] as const).map((device) => { const cfg = overlayDraft[device]; return <div key={device} className="rounded-xl border border-border p-4">
-            <h3 className="mb-3 font-bold">{device === "desktop" ? "Desktop" : "Mobile"}</h3>
-            <L label={"Intensidade do brilho · " + Math.round(cfg.opacity * 100) + "%"}><input type="range" min="0" max="100" value={Math.round(cfg.opacity * 100)} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], opacity: Number(e.target.value) / 100 } }))} /></L>
-            <div className="mt-3"><L label={"Alcance do degradê · " + cfg.coverage + "%"}><input type="range" min="20" max="100" value={cfg.coverage} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], coverage: Number(e.target.value) } }))} /></L></div>
-            <div className="mt-3"><L label="Direção do efeito"><select className="input" value={cfg.direction} onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], direction: e.target.value } }))}>{(device === "desktop" ? [{v:"left",t:"Da esquerda para a direita"},{v:"right",t:"Da direita para a esquerda"}] : [{v:"bottom",t:"De baixo para cima"},{v:"top",t:"De cima para baixo"}]).map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}</select></L></div>
-          </div>; })}
+          {(["desktop", "mobile"] as const).map((device) => {
+            const cfg = overlayDraft[device];
+            const previewBanner = (device === "desktop" ? desktopRows : mobileRows).find((r) => r.active);
+            const previewSrc = device === "mobile"
+              ? (previewBanner?.mobile_image_url ?? previewBanner?.image_url ?? "")
+              : (previewBanner?.image_url ?? "");
+            return (
+              <div key={device} className="rounded-xl border border-border p-4">
+                <h3 className="mb-3 font-bold">{device === "desktop" ? "Banner Desktop" : "Banner Mobile"}</h3>
+                <L label={`Intensidade do branco · ${Math.round(cfg.opacity * 100)}%`}>
+                  <input type="range" min="0" max="100" value={Math.round(cfg.opacity * 100)}
+                    onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], opacity: Number(e.target.value) / 100 } }))} />
+                </L>
+                <div className="mt-3">
+                  <L label={`Alcance do degradê · ${cfg.coverage}%`}>
+                    <input type="range" min="20" max="100" value={cfg.coverage}
+                      onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], coverage: Number(e.target.value) } }))} />
+                  </L>
+                </div>
+                <div className="mt-3">
+                  <L label="Direção do efeito">
+                    <select className="input" value={cfg.direction}
+                      onChange={(e) => setOverlayDraft((p) => ({ ...p, [device]: { ...p[device], direction: e.target.value } }))}>
+                      {(device === "desktop"
+                        ? [{ v: "left", t: "Da esquerda para a direita" }, { v: "right", t: "Da direita para a esquerda" }]
+                        : [{ v: "bottom", t: "De baixo para cima" }, { v: "top", t: "De cima para baixo" }]
+                      ).map((o) => <option key={o.v} value={o.v}>{o.t}</option>)}
+                    </select>
+                  </L>
+                </div>
+                <div className="mt-4">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Prévia ao vivo — atualiza enquanto você ajusta</p>
+                  <OverlaySettingsPreview device={device} config={cfg} src={previewSrc}
+                    title={previewBanner?.title ?? "Título do banner"}
+                    subtitle={previewBanner?.subtitle ?? "O texto aparecerá nesta área"} />
+                </div>
+              </div>
+            );
+          })}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">O efeito fica ativado por padrão. Intensidade 0% deixa o degradê invisível.</p><button onClick={saveOverlay} disabled={savingOverlay} className="rounded-full bg-primary px-5 py-2 text-sm font-black text-primary-foreground disabled:opacity-60">{savingOverlay ? "Salvando…" : "Salvar efeito dos banners"}</button></div>
       </div>
@@ -889,6 +922,45 @@ function FullPreview({ src, device, f, onClose }: { src: string; device: Device;
 /* ---------------- utils ---------------- */
 
 function clamp(v: number, min: number, max: number) { return Math.max(min, Math.min(max, v)); }
+
+function OverlaySettingsPreview({
+  device, config, src, title, subtitle,
+}: {
+  device: Device;
+  config: { opacity: number; coverage: number; direction: string };
+  src: string;
+  title: string;
+  subtitle: string;
+}) {
+  const isMobile = device === "mobile";
+  const gradientDirection = config.direction === "right" ? "270deg"
+    : config.direction === "top" ? "180deg"
+    : config.direction === "bottom" ? "0deg" : "90deg";
+  const midpoint = Math.round(config.coverage * 0.48);
+  const end = Math.min(100, config.coverage + Math.round((100 - config.coverage) * 0.45));
+  return (
+    <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-slate-300 ${isMobile ? "aspect-square" : "aspect-[16/9]"}`}>
+      {src ? <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" /> : (
+        <div className="absolute inset-0 grid place-items-center bg-slate-200 text-sm font-semibold text-slate-500">Cadastre um banner ativo para visualizar a imagem</div>
+      )}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `linear-gradient(${gradientDirection}, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.90) ${midpoint}%, rgba(255,255,255,0.52) ${config.coverage}%, rgba(255,255,255,0) ${end}%)`,
+          opacity: config.opacity,
+        }} />
+      <div className={`absolute inset-0 flex ${isMobile ? "items-end p-4" : "items-center p-6 sm:p-8"}`}>
+        <div className="max-w-[72%]">
+          <span className="mb-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-800">Destaque</span>
+          <div className={`font-black leading-tight text-slate-950 ${isMobile ? "text-lg" : "text-2xl"}`}>{title}</div>
+          <div className={`mt-1 text-slate-700 ${isMobile ? "text-xs" : "text-sm"}`}>{subtitle}</div>
+        </div>
+      </div>
+      <div className="absolute bottom-1.5 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[9px] font-bold text-white">
+        {Math.round(config.opacity * 100)}% branco · {config.coverage}% alcance
+      </div>
+    </div>
+  );
+}
 
 function L({ label, children }: { label: string; children: React.ReactNode }) {
   return (
