@@ -19,6 +19,10 @@ export type RawScrape = {
   seller: string;
   availability: string;
   text: string;
+  /** ID da publicação do marketplace, quando identificável no HTML. */
+  marketplaceItemId?: string;
+  /** ID do produto de catálogo do Mercado Livre, quando disponível. */
+  catalogProductId?: string;
   /** URL canônica declarada na página (usada para detectar a loja). */
   canonicalUrl: string;
   /** og:site_name / nome da loja declarado na página. */
@@ -277,6 +281,17 @@ export async function scrapeUrl(url: string): Promise<RawScrape> {
     html.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)?.[1] ??
     meta(html, "og:url");
   const canonicalUrl = canonicalRaw ? (absolutize(canonicalRaw, finalUrl) ?? "") : "";
+  const itemIdRaw = firstMatch(html, [
+    /"(?:item_id|itemId|ITEM_ID)"\s*:\s*"(MLB-?\d{6,})"/i,
+    /"id"\s*:\s*"(MLB-?\d{6,})"\s*,\s*"(?:site_id|title|price)"/i,
+  ]);
+  const urlItemId = !/\/p\//i.test(new URL(finalUrl).pathname)
+    ? finalUrl.match(/\/(MLB-?\d{6,})(?:[/?#]|$)/i)?.[1] ?? null
+    : null;
+  const marketplaceItemId = (itemIdRaw ?? urlItemId)?.replace("-", "").toUpperCase();
+  const catalogProductId = firstMatch(html, [
+    /"(?:catalog_product_id|catalogProductId)"\s*:\s*"(MLB-?\d{6,})"/i,
+  ])?.replace("-", "").toUpperCase();
   const siteName = meta(html, "og:site_name") || meta(html, "application-name");
 
   const jsonTitle = String(product["name"] ?? "");
@@ -304,12 +319,67 @@ export async function scrapeUrl(url: string): Promise<RawScrape> {
     availability,
     text: bodyText,
     canonicalUrl,
+    marketplaceItemId,
+    catalogProductId,
     siteName,
     sources,
   };
 }
 
-// ---------------- AI enrichment ----------------
+
+// ---------------- Mercado Livre official reviews API ----------------
+
+/**
+ * Retrieves the exact public rating and review total for a Mercado Livre
+ * listing. The official endpoint requires a valid OAuth access token.
+ * Returns null on missing credentials, unsupported/catalog-only URLs, or
+ * temporary API errors so the HTML parser can remain the fallback.
+ */
+export async function fetchMercadoLivreReviews(
+  raw: RawScrape,
+  accessToken?: string | null,
+): Promise<{ rating: number | null; reviews: number | null } | null> {
+  const itemId =
+    raw.marketplaceItemId ??
+    (!/\/p\//i.test(new URL(raw.finalUrl).pathname)
+      ? raw.finalUrl.match(/\/(MLB-?\d{6,})(?:[/?#]|$)/i)?.[1]?.replace("-", "").toUpperCase()
+      : null);
+  if (!itemId || !/^MLB\d{6,}$/.test(itemId) || !accessToken?.trim()) return null;
+
+  try {
+    const endpoint = new URL(`https://api.mercadolibre.com/reviews/item/${itemId}`);
+    if (raw.catalogProductId) endpoint.searchParams.set("catalog_product_id", raw.catalogProductId);
+    const response = await fetch(endpoint, {
+      headers: {
+        Authorization: `Bearer ${accessToken.trim()}`,
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+
+    const payload = (await response.json()) as {
+      rating_average?: unknown;
+      stars?: unknown;
+      paging?: { total?: unknown; total_pageable?: unknown };
+    };
+    const ratingValue = Number(payload.rating_average ?? payload.stars);
+    const reviewValue = Number(payload.paging?.total);
+    const rating =
+      Number.isFinite(ratingValue) && ratingValue > 0 && ratingValue <= 5
+        ? Math.round(ratingValue * 10) / 10
+        : null;
+    const reviews =
+      Number.isFinite(reviewValue) && reviewValue > 0 ? Math.round(reviewValue) : null;
+
+    if (rating !== null) raw.sources.rating = "api";
+    if (reviews !== null) raw.sources.reviews = "api";
+    return rating !== null || reviews !== null ? { rating, reviews } : null;
+  } catch {
+    return null;
+  }
+}
+\n// ---------------- AI enrichment ----------------
 
 type AiResult = {
   name: string;
