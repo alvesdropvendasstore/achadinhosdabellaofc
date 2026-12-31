@@ -53,7 +53,7 @@ function AdminBanners() {
   });
   const [editing, setEditing] = useState<Partial<Row> | null>(null);
   const [clipboard, setClipboard] = useState<ClipboardSettings | null>(null);
-  const defaultOverlay = { desktop: { opacity: 0.85, coverage: 58, direction: "left" }, mobile: { opacity: 0.75, coverage: 55, direction: "bottom" } };
+  const defaultOverlay = { desktop: { opacity: 0.94, coverage: 76, direction: "left" }, mobile: { opacity: 0.82, coverage: 62, direction: "bottom" } };
   const { data: savedOverlay } = useQuery({ queryKey: ["hero-overlay-settings"], queryFn: async () => { const { data, error } = await supabase.from("settings").select("value").eq("key", "hero").maybeSingle(); if (error) throw error; return (((data?.value as Record<string, unknown> | null)?.overlay ?? defaultOverlay) as typeof defaultOverlay); } });
   const [overlayDraft, setOverlayDraft] = useState(defaultOverlay);
   useEffect(() => { if (savedOverlay) setOverlayDraft({ desktop: { ...defaultOverlay.desktop, ...savedOverlay.desktop }, mobile: { ...defaultOverlay.mobile, ...savedOverlay.mobile } }); }, [savedOverlay]);
