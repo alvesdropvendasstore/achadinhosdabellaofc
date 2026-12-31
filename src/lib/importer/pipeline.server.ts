@@ -16,7 +16,7 @@ import {
   type ImportSummaryItem,
   detectMarketplaceFromHints,
 } from "./types";
-import { enrichWithAi, importImages, slugify } from "./extract.server";
+import { enrichWithAi, fetchMercadoLivreReviews, importImages, slugify } from "./extract.server";
 import { ProviderMethodUnavailable, type ProviderProduct } from "./providers/base.server";
 import { methodChain, providerForUrl, getProvider, resolveMethod } from "./providers/registry.server";
 import { runtimeForMarketplace } from "./providers/integrations.server";
@@ -147,7 +147,15 @@ export async function runImport(url: string, userId: string): Promise<ImportOutc
 
     const gallery = await importImages(provider.fetchImages(raw), 5);
     const prices = provider.fetchPrice(raw);
-    const reviewsData = provider.fetchReviews(raw);
+    const pageReviews = provider.fetchReviews(raw);
+    const officialReviews =
+      finalMarketplace === "mercado-livre"
+        ? await fetchMercadoLivreReviews(raw, runtime.credentials?.access_token)
+        : null;
+    const reviewsData = {
+      rating: officialReviews?.rating ?? pageReviews.rating,
+      reviews: officialReviews?.reviews ?? pageReviews.reviews,
+    };
     const price = prices.price || ai?.price || 0;
     const oldPrice = Math.max(prices.oldPrice || ai?.old_price || 0, 0);
     const category = categories.find((c) => c.slug === ai?.category_slug) ?? null;
@@ -155,9 +163,9 @@ export async function runImport(url: string, userId: string): Promise<ImportOutc
     const name = (ai?.name || raw.title || "Novo produto").slice(0, 160);
 
     // Rating/reviews stay null when the marketplace didn't expose them.
-    const ratingRaw = reviewsData.rating ?? (ai?.rating && ai.rating > 0 ? ai.rating : null);
+    const ratingRaw = reviewsData.rating;
     const rating = ratingRaw === null ? null : Number(Math.min(5, ratingRaw).toFixed(1));
-    const reviewsRaw = reviewsData.reviews ?? (ai?.reviews && ai.reviews > 0 ? ai.reviews : null);
+    const reviewsRaw = reviewsData.reviews;
     const reviews = reviewsRaw === null ? null : Math.round(reviewsRaw);
 
     const badges = ai?.badges ?? [];
