@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { useContent } from "@/lib/content";
 import { useSiteSettings } from "@/lib/settings";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, ShoppingBag } from "lucide-react";
+import { Mail, Lock, Loader2, ShoppingBag, Eye, EyeOff } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -20,6 +20,7 @@ function AuthPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -120,8 +121,17 @@ function AuthPage() {
           <label className="block">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Senha</span>
             <div className="mt-1 flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2.5">
-              <Lock className="h-4 w-4 text-muted-foreground" />
-              <input required minLength={6} type="password" value={pw} onChange={(e) => setPw(e.target.value)} className="w-full bg-transparent text-sm outline-none" placeholder={auth?.password_placeholder || "••••••••"} />
+              <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <input required minLength={6} type={showPassword ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} className="w-full min-w-0 bg-transparent text-sm outline-none" placeholder={auth?.password_placeholder || "••••••••"} />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </label>
           <button type="submit" disabled={loading} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-black text-primary-foreground shadow-glow transition hover:brightness-110 disabled:opacity-60">
