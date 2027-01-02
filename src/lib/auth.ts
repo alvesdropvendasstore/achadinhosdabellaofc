@@ -14,24 +14,56 @@ export function useAuth() {
     let cancelled = false;
 
     const loadRoles = async (uid: string | null) => {
-      if (!uid) { setRoles([]); return; }
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", uid);
-      if (!cancelled) setRoles((data ?? []).map((r: { role: Role }) => r.role));
+      if (!uid) {
+        if (!cancelled) {
+          setRoles([]);
+          setLoading(false);
+        }
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", uid);
+
+        if (error) throw error;
+        if (!cancelled) setRoles((data ?? []).map((r: { role: Role }) => r.role));
+      } catch (error) {
+        // A customer account does not need a staff role. If the role lookup
+        // is unavailable, keep the user signed in as a regular customer.
+        console.error("Erro ao carregar permissões do usuário:", error);
+        if (!cancelled) setRoles([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data, error }) => {
       if (cancelled) return;
+      if (error) console.error("Erro ao recuperar sessão:", error);
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      loadRoles(data.session?.user.id ?? null).finally(() => !cancelled && setLoading(false));
+      void loadRoles(data.session?.user.id ?? null);
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_ev, s) => {
       setSession(s);
       setUser(s?.user ?? null);
-      loadRoles(s?.user.id ?? null);
+      setLoading(true);
+
+      // Do not call Supabase queries directly inside onAuthStateChange.
+      // Deferring avoids holding the auth lock while querying user_roles.
+      window.setTimeout(() => {
+        if (!cancelled) void loadRoles(s?.user.id ?? null);
+      }, 0);
     });
-    return () => { cancelled = true; sub.subscription.unsubscribe(); };
+
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   const isAdmin = roles.includes("admin");
