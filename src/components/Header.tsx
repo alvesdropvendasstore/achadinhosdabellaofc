@@ -130,10 +130,15 @@ export function Header() {
           )}
         </Link>
 
-        {user && isStaff ? (
-          <Link to="/admin" className="hidden shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:brightness-110 sm:flex" aria-label="Painel">
-            <LayoutDashboard className="h-4 w-4" /> Painel
-          </Link>
+        {user ? (
+          <>
+            <Link to={isStaff ? "/admin" : "/favoritos"} className="hidden shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:brightness-110 sm:flex" aria-label={isStaff ? "Painel" : "Minha conta"}>
+              {isStaff ? <><LayoutDashboard className="h-4 w-4" /> Painel</> : <><UserCircle className="h-4 w-4" /> Minha conta</>}
+            </Link>
+            <button onClick={handleSignOut} className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-bold hover:border-primary hover:text-primary sm:flex" aria-label="Sair">
+              <LogOut className="h-4 w-4" /> Sair
+            </button>
+          </>
         ) : (
           <Link to="/auth" className="hidden shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-bold hover:border-primary hover:text-primary sm:flex" aria-label="Entrar">
             <User className="h-4 w-4" /> Entrar
