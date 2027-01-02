@@ -76,21 +76,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "[NOME DA MARCA] | Ofertas, Cupons e Descontos" },
+      { title: "ACHADOS DA BELLA" },
       {
         name: "description",
         content:
-          "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da [NOME DA MARCA].",
+          "Confira os achadinhos, ofertas e novidades selecionados pela Achados da Bella.",
       },
-      { name: "author", content: "[NOME DA MARCA]" },
-      { property: "og:title", content: "[NOME DA MARCA] | Ofertas, Cupons e Descontos" },
-      { property: "og:description", content: "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da [NOME DA MARCA]." },
+      { name: "author", content: "ACHADOS DA BELLA" },
+      { property: "og:title", content: "ACHADOS DA BELLA" },
+      { property: "og:description", content: "Confira os achadinhos, ofertas e novidades selecionados pela Achados da Bella." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#E83E78" },
-      { name: "twitter:title", content: "[NOME DA MARCA] | Ofertas, Cupons e Descontos" },
-      { name: "twitter:description", content: "Descubra ofertas verificadas, cupons e promoções das maiores lojas do Brasil com a curadoria da [NOME DA MARCA]." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/Pxx0boiZH8d5VEGshkLUA7VOXjn2/social-images/social-1784346190998-Social_Image.webp" },
+      { name: "twitter:title", content: "ACHADOS DA BELLA" },
+      { name: "twitter:description", content: "Confira os achadinhos, ofertas e novidades selecionados pela Achados da Bella." },
+      { property: "og:image", content: "" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/Pxx0boiZH8d5VEGshkLUA7VOXjn2/social-images/social-1784346190998-Social_Image.webp" },
     ],
     links: [
@@ -152,7 +152,8 @@ function SiteHeadSync() {
     // /vip manages its own SEO through Admin -> VIP Landing Page.
     const isVip = window.location.pathname.startsWith("/vip");
 
-    if (site?.favicon_url) {
+    const faviconUrl = site?.favicon_url || site?.logo_url;
+    if (faviconUrl) {
       const setIcon = (rel: string) => {
         let link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
         if (!link) {
@@ -160,7 +161,7 @@ function SiteHeadSync() {
           link.rel = rel;
           document.head.appendChild(link);
         }
-        link.href = site.favicon_url!;
+        link.href = faviconUrl;
       };
       setIcon("icon");
       setIcon("shortcut icon");
@@ -181,9 +182,10 @@ function SiteHeadSync() {
 
     if (isVip) return;
 
-    if (site?.social_image_url) {
-      setMeta('meta[property="og:image"]', site.social_image_url);
-      setMeta('meta[name="twitter:image"]', site.social_image_url);
+    const shareImage = site?.social_image_url || site?.logo_url;
+    if (shareImage) {
+      setMeta('meta[property="og:image"]', shareImage);
+      setMeta('meta[name="twitter:image"]', shareImage);
     }
 
     const title = seo?.meta_title || (site?.name ? (site.slogan ? `${site.name} | ${site.slogan}` : site.name) : (general?.site_name ?? null));
@@ -207,7 +209,7 @@ function SiteHeadSync() {
       }
       link.href = seo.canonical_url;
     }
-  }, [site?.favicon_url, site?.social_image_url, site?.name, site?.slogan, seo, general?.site_name]);
+  }, [site?.favicon_url, site?.logo_url, site?.social_image_url, site?.name, site?.slogan, seo, general?.site_name]);
   return null;
 }
 
