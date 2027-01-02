@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "ACHADOS DA BELLA" },
       { name: "twitter:description", content: "Confira os achadinhos, ofertas e novidades selecionados pela Achados da Bella." },
       { property: "og:image", content: "" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/Pxx0boiZH8d5VEGshkLUA7VOXjn2/social-images/social-1784346190998-Social_Image.webp" },
+      { name: "twitter:image", content: "" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
