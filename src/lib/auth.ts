@@ -29,7 +29,7 @@ export function useAuth() {
           .eq("user_id", uid);
 
         if (error) throw error;
-        if (!cancelled) setRoles((data ?? []).map((r: { role: Role }) => r.role));
+        if (!cancelled) setRoles((data ?? []).map((r: { role: string }) => r.role.toLowerCase().trim() as Role));
       } catch (error) {
         // A customer account does not need a staff role. If the role lookup
         // is unavailable, keep the user signed in as a regular customer.
